@@ -1,0 +1,16 @@
+  ✔ JS 未使用 Chromium 80 禁用语法
+  ✔ CSS 未使用禁用特性（inset / gap / aspect-ratio / :focus-visible）
+  ✔ 无外链（仅允许 127.0.0.1:8788）
+  ✔ 界面与数据无设备名称 / IP / 会话 / 远端路径
+  ✔ 无外链图片
+  ✔ 启动-控制面.bat 为 CRLF  —— LF=9 CRLF=9
+  ✔ 启动-控制面.bat 为 GBK 且中文可解码  —— @echo off
+chcp 936 >nul
+cd /d "%~dp0"
+  ✔ 启动-控制面.bat 不含控制字符（尤其 BEL 0x07）
+  ✔ 启动-控制面.bat 反斜杠数量 > 0  —— 0x5C 数量 2
+  ✔ 启动-控制面.bat 含预期脚本路径 server\api_server.py  —— latin1 片段：@echo off..chcp 936 >nul..cd /d "%~dp0"..echo [TRIP] .................................. 8788.......echo [TRIP] .........
+  ✔ 全部页面显式引入扩展契约与控制面 mock（Q-A1）
+  ✔ 七个页面均同步引入 js/core/sidebarState.js 且无 defer/async
+
+通过 12 项，失败 0 项

@@ -1,0 +1,72 @@
+Task 5 fix round 1 review package (no git; fix baseline vs current)
+
+===== tools/verify-ui.js =====
+--- .superpowers/sdd/2026-12-10-sidebar-collapsible/task-5-fix-baseline/tools/verify-ui.js	2026-12-10 02:56:20.262681600 +0800
++++ 前端/tools/verify-ui.js	2026-12-10 03:01:15.045955300 +0800
+@@ -1561,23 +1561,66 @@
+     section('最终视觉证据');
+ 
+     /*
++     * ---- 证据前置状态守卫（真实读页面运行态，不新增 check()，通过总数仍为 158）----
++     * 每张证据截图之前先读一次真实状态（TRIP.sidebarState.get() 与 html class 交叉核对），
++     * 与预期不符就直接 throw，由外层 catch 记成「验证过程未中断」失败，
++     * 避免状态漂移时落盘一张名不副实的证据图：
++     *   wide    → rail 且展开   （collapsed=false / drawerOpen=false）
++     *   medium  → rail 且收起   （collapsed=true  / drawerOpen=false）
++     *   narrow  → overlay 且抽屉关闭（drawerOpen=false）
++     *   overlay → overlay 且抽屉打开（drawerOpen=true）
++     *
++     * 断言之后 wide / medium / narrow 三个页面不再被触碰：只做 Page.captureScreenshot，
++     * 不点击、不改视口、不写偏好，所以守卫通过即等于截图时刻仍是该状态。
++     * 当前 sidebarState 只监听 resize，没有 storage 事件监听，
++     * 因此其它标签页清/写 localStorage（包括上面 cleaner 的 CLEAR_PREF）不会同步到它们。
++     * 后续若给 sidebarState 增加跨标签（storage 事件）同步，必须重新验证本证据块的前置状态，
++     * 否则「断言后不再被触碰」这条前提不再成立。
++     *
+      * 四个页面都是本轮早已打开的标签页，截图前必须先 bringToFront：
+      * 后台标签页的合成帧可能不是当前状态，证据会失真。
+      * overlay 页此刻仍停在「抽屉打开」态（上面 Escape 让位两段都不关它），
+      * 先用真实 Escape 走一次完整关闭路径，再按简报真实点击触发器，
+      * 保证「overlay打开」证据确实是打开态，而不是把已开的抽屉关掉。
+      */
++    const EVIDENCE_STATE =
++      'var s=TRIP.sidebarState.get(),c=document.documentElement.classList;' +
++      'return {mode:s.mode,collapsed:s.collapsed,drawerOpen:s.drawerOpen,' +
++      'cCollapsed:c.contains("is-sidebar-collapsed"),cOverlay:c.contains("is-sidebar-overlay"),' +
++      'cDrawer:c.contains("is-sidebar-drawer-open"),w:window.innerWidth};';
++
++    async function guardEvidence(page, label, expect) {
++      const st = await page.eval(EVIDENCE_STATE);
++      /* API 与 class 必须自洽（同一套 effective* 计算），否则证据同样不可信 */
++      const consistent = st.cCollapsed === st.collapsed &&
++        st.cOverlay === (st.mode === 'overlay') && st.cDrawer === st.drawerOpen;
++      const matched = st.mode === expect.mode && st.collapsed === expect.collapsed &&
++        st.drawerOpen === expect.drawerOpen;
++      if (!consistent || !matched) {
++        throw new Error('证据前置状态不符：' + label + ' 期望 ' + JSON.stringify(expect) +
++          '，实际 ' + JSON.stringify(st));
++      }
++    }
++
+     await wide.send('Page.bringToFront');
++    await guardEvidence(wide, 'UI-侧栏-展开-1440x900', { mode: 'rail', collapsed: false, drawerOpen: false });
+     await shot(wide, 'UI-侧栏-展开-1440x900');
++
+     await medium.send('Page.bringToFront');
++    await guardEvidence(medium, 'UI-侧栏-收起-1000x800', { mode: 'rail', collapsed: true, drawerOpen: false });
+     await shot(medium, 'UI-侧栏-收起-1000x800');
++
+     await narrow.send('Page.bringToFront');
++    await guardEvidence(narrow, 'UI-侧栏-overlay关闭-390x844', { mode: 'overlay', collapsed: false, drawerOpen: false });
+     await shot(narrow, 'UI-侧栏-overlay关闭-390x844');
++
+     await overlay.send('Page.bringToFront');
+     await overlay.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+     await overlay.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+     await sleep(400);
+     await overlay.click('#topbar-sidebar-toggle');
++    await sleep(320);
++    await guardEvidence(overlay, 'UI-侧栏-overlay打开-390x844', { mode: 'overlay', collapsed: false, drawerOpen: true });
+     await shot(overlay, 'UI-侧栏-overlay打开-390x844');
+   } catch (e) {
+     check('验证过程未中断', false, String(e && e.message ? e.message : e));

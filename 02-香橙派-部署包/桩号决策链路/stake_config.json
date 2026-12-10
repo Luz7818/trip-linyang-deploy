@@ -1,0 +1,69 @@
+{
+  "schema_version": "stake-map-v2",
+  "road": "G25长深高速",
+  "net_file": "../real_g25_scenario/real_g25.net.xml",
+  "additional_file": "../real_g25_scenario/real_g25_cameras.add.xml",
+  "sumocfg_file": "../real_g25_scenario/real_g25.sumocfg",
+  "coordinate_calibration": {
+    "method": "真实 WGS84 经纬度投影到 OSM G25 主线；每个方向采用一个已知球机作独立里程锚点，按道路里程 1:1 外推",
+    "warning": "两个已知坐标离 OSM 车道中心约 104~118m，且两桩号坐标间距与桩号差不一致；新增实测坐标后应复核并改为多点标定",
+    "control_points": [
+      {
+        "stake": "K2105+628",
+        "corridor_id": "hangzhou_side_nanjing_bound",
+        "real_wgs84_lon_lat": [119.237183, 31.554553],
+        "network_xy": [4342.423813406029, 3810.9196002320386]
+      },
+      {
+        "stake": "K2106+580",
+        "corridor_id": "nanjing_side_hangzhou_bound",
+        "real_wgs84_lon_lat": [119.235075, 31.555569],
+        "network_xy": [4139.985114252311, 3919.477057352662]
+      }
+    ]
+  },
+  "corridors": {
+    "hangzhou_side_nanjing_bound": {
+      "carriageway": "杭州侧",
+      "travel_direction": "南京方向",
+      "net_metres_per_stake_metre": 1.0,
+      "control_points": [
+        {"stake": "K2105+628", "network_xy": [4342.423813406029, 3810.9196002320386], "expected_edge": "187874635", "max_snap_distance_m": 150.0}
+      ],
+      "corridor_edges": [
+        "187874587", "187874602", "187874644", "187874611", "187874658", "187874622",
+        "187874664", "1331644219", "187874640", "187874660", "96850685", "187874610",
+        "187874655", "187874627", "187874635", "598939650", "598939651"
+      ]
+    },
+    "nanjing_side_hangzhou_bound": {
+      "carriageway": "南京侧",
+      "travel_direction": "杭州方向",
+      "net_metres_per_stake_metre": -1.0,
+      "control_points": [
+        {"stake": "K2106+580", "network_xy": [4139.985114252311, 3919.477057352662], "expected_edge": "598939649", "max_snap_distance_m": 150.0}
+      ],
+      "corridor_edges": [
+        "187874634", "598939648", "598939649", "187874626", "187874654", "187874596",
+        "187874650", "51998124", "187874633", "1331644220", "187874668", "187874605",
+        "187874657", "187874616", "187874646", "187874608", "187874583"
+      ]
+    }
+  },
+  "cameras": [
+    {"camera_id": "G25-K2104+150-NJ", "channel": "K2104+150_杭州侧_南京方向", "stake": "K2104+150", "corridor_id": "hangzhou_side_nanjing_bound", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    {"camera_id": "G25-K2104+890-HZ", "channel": "K2104+890_南京侧_杭州方向", "stake": "K2104+890", "corridor_id": "nanjing_side_hangzhou_bound", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    {"camera_id": "G25-K2105+628-NJ", "channel": "K2105+628_杭州侧_南京方向", "stake": "K2105+628", "corridor_id": "hangzhou_side_nanjing_bound", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    {"camera_id": "G25-K2105+735-NJ", "channel": "K2105+735_杭州侧_南京方向", "stake": "K2105+735", "corridor_id": "hangzhou_side_nanjing_bound", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    {"camera_id": "G25-K2106+250-NJ", "channel": "K2106+250_杭州侧_南京方向", "stake": "K2106+250", "corridor_id": "hangzhou_side_nanjing_bound", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    {"camera_id": "G25-K2106+580-HZ", "channel": "K2106+580_南京侧_杭州方向", "stake": "K2106+580", "corridor_id": "nanjing_side_hangzhou_bound", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    {"camera_id": "G25-K2107+000-NJ", "channel": "K2107+000_杭州侧_南京方向", "stake": "K2107+000", "corridor_id": "hangzhou_side_nanjing_bound", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    {"camera_id": "G25-K2107+250-HZ", "channel": "K2107+250_南京侧_杭州方向", "stake": "K2107+250", "corridor_id": "nanjing_side_hangzhou_bound", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    {"camera_id": "G25-K2107+620-NJ", "channel": "K2107+620_杭州侧_南京方向", "stake": "K2107+620", "corridor_id": "hangzhou_side_nanjing_bound", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    {"camera_id": "G25-K2108+000-HZ", "channel": "K2108+000_南京侧_杭州方向", "stake": "K2108+000", "corridor_id": "nanjing_side_hangzhou_bound", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    {"camera_id": "G25-K2108+410-HZ", "channel": "K2108+410_南京侧_杭州方向", "stake": "K2108+410", "corridor_id": "nanjing_side_hangzhou_bound", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    {"camera_id": "G25-K2108+895-HZ", "channel": "K2108+895_南京侧_杭州方向", "stake": "K2108+895", "corridor_id": "nanjing_side_hangzhou_bound", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    {"camera_id": "G25-K2109+380-HZ", "channel": "K2109+380_南京侧_杭州方向", "stake": "K2109+380", "corridor_id": "nanjing_side_hangzhou_bound", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    {"camera_id": "G25-K2109+800-HZ", "channel": "K2109+800_南京侧_杭州方向", "stake": "K2109+800", "corridor_id": "nanjing_side_hangzhou_bound", "carriageway": "南京侧", "travel_direction": "杭州方向"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "G25-K2104+150-NJ": {
+    "axis": "y",
+    "motion_sign": 1,
+    "count_line_normalized": 0.5,
+    "max_match_distance": 0.05,
+    "min_match_fraction": 0.65,
+    "min_crossing_displacement": 0.01
+  }
+}

@@ -1,0 +1,126 @@
+
+=== 1. 服务启动与静态能力 ===
+  ✔ 控制面 /health 返回 ok  —— {"ok":true,"mode":"control-plane","webRoot":"D:\\东南大学\\项目\\课题组\\TRIP\\溧阳交警TRIP落地\\部署\\前端\\web","apiReady":false,"serverTime":"2026-12-10 02:50:22","controlPlane":true,"endpoints":{"new":35,"extra":1,"
+  ✔ 控制面声明已挂载
+  ✔ 新增接口数量 = 35  —— {"new":35,"extra":1,"legacy":0}
+  ✔ 原 42 条接口仍声明未实现
+  ✔ 静态页面仍可访问
+  ✔ CORS 放行 PUT / DELETE  —— GET, POST, PUT, DELETE, OPTIONS
+
+=== 2. 未启用控制面时行为不变（verify-live.js 不回归） ===
+  ✔ 默认模式 /health apiReady=false
+  ✔ 默认模式 /api/* 仍返回 9003  —— 503 {"code":9003,"message":"数据源未就绪","detail":"当前只提供静态页面服务，/api/* 数据接口尚未实现。请在 web/js/config.js 把 dataSour
+  ✔ 控制面模式下原 42 条接口仍返回 9003  —— 503 {"code":9003,"message":"数据源未就绪","detail":"当前只提供静态页面服务，/api/* 数据接口尚未实现。请在 web/js/config.js 把 dataSour
+
+=== 3. 35 条新增接口契约形状 ===
+  ✔ C6 通道目录 返回统一响应包  —— {"code":0,"message":"OK","detail":"","data":{"page":1,"page_size":50,"total":14,"items":[{"folder":"K2104+150_杭州侧_南京方向","stake":"K2104+150","camera_side":"杭州侧",
+  ✔ C6 通道目录 成功  —— {"code":0,"message":"OK","detail":"","data":{"page":1,"page_size":50,"total":14,"items":[{"folder":"K2104+150_杭州侧_南京方向","stake":"K2104+150","camera_side":"杭州侧","travel_direction":"南京方向","binding_statu
+  ✔ K1 任务列表 返回统一响应包  —— {"code":0,"message":"OK","detail":"","data":{"page":1,"page_size":20,"total":0,"items":[],"stats":{"total":0,"not_started":0,"running":0,"paused":0,"failed":0,"
+  ✔ K1 任务列表 成功  —— {"code":0,"message":"OK","detail":"","data":{"page":1,"page_size":20,"total":0,"items":[],"stats":{"total":0,"not_started":0,"running":0,"paused":0,"failed":0,"completed":0,"health_normal":0,"health_s
+  ✔ K11 截图配置 返回统一响应包  —— {"code":0,"message":"OK","detail":"","data":{"schema_version":"capture-config-v1","version":1,"output_root":"C:\\Users\\asus\\AppData\\Local\\Temp\\trip-cp-NtY3
+  ✔ K11 截图配置 成功  —— {"code":0,"message":"OK","detail":"","data":{"schema_version":"capture-config-v1","version":1,"output_root":"C:\\Users\\asus\\AppData\\Local\\Temp\\trip-cp-NtY3vw\\out","default_interval_ms":5000,"app
+  ✔ R7 分析器状态 返回统一响应包  —— {"code":0,"message":"OK","detail":"","data":{"desired_state":"unknown","actual_state":"stopped","managed_by":"external","supervisor":"","heartbeat_at":null,"las
+  ✔ R7 分析器状态 成功  —— {"code":0,"message":"OK","detail":"","data":{"desired_state":"unknown","actual_state":"stopped","managed_by":"external","supervisor":"","heartbeat_at":null,"last_analysis_at":"2026-12-10 02:50:22","la
+  ✔ L1 流水线总览 返回统一响应包  —— {"code":0,"message":"OK","detail":"","data":{"as_of":"2026-12-10 02:50:23","active_mode":"congestion","stages":[{"key":"capture","name":"截图","run_state":"idle",
+  ✔ L1 流水线总览 成功  —— {"code":0,"message":"OK","detail":"","data":{"as_of":"2026-12-10 02:50:23","active_mode":"congestion","stages":[{"key":"capture","name":"截图","run_state":"idle","health":"unknown","progress":{"mode":"c
+  ✔ L2 能力卡 返回统一响应包  —— {"code":0,"message":"OK","detail":"","data":{"version":1,"active_mode":"congestion","types":[{"anomaly_type":"congestion","label":"拥堵","available":true,"enabled
+  ✔ L2 能力卡 成功  —— {"code":0,"message":"OK","detail":"","data":{"version":1,"active_mode":"congestion","types":[{"anomaly_type":"congestion","label":"拥堵","available":true,"enabled":true,"reasons":[],"schema_versions":{"
+  ✔ L4 识别列表 返回统一响应包  —— {"code":0,"message":"OK","detail":"","data":{"page":1,"page_size":20,"total":1,"items":[{"observation_id":"SzIxMDUrNjI4X-adreW3nuS-p1_ljZfkuqzmlrnlkJEvZ3JvdXBfY
+  ✔ L4 识别列表 成功  —— {"code":0,"message":"OK","detail":"","data":{"page":1,"page_size":20,"total":1,"items":[{"observation_id":"SzIxMDUrNjI4X-adreW3nuS-p1_ljZfkuqzmlrnlkJEvZ3JvdXBfYWJjMTIzZGVmNDU2Nzg5MF9Ub1TmnIDnu4guanNvb
+  ✔ L8 建议列表 返回统一响应包  —— {"code":0,"message":"OK","detail":"","data":{"page":1,"page_size":20,"total":1,"items":[{"event_id":"SzIxMDUrNjI4X-adreW3nuS-p1_ljZfkuqzmlrnlkJEvZ3JvdXBfYWJjMTI
+  ✔ L8 建议列表 成功  —— {"code":0,"message":"OK","detail":"","data":{"page":1,"page_size":20,"total":1,"items":[{"event_id":"SzIxMDUrNjI4X-adreW3nuS-p1_ljZfkuqzmlrnlkJEvZ3JvdXBfYWJjMTIzZGVmNDU2Nzg5MF9Ub1TmnIDnu4guanNvbg","ca
+  ✔ C6 返回 14 路通道  —— 14
+  ✔ C6 使用 snake_case 字段
+  ✔ L2 只有拥堵可用
+  ✔ L2 未接入类型带原因且无假数量
+  ✔ L1 六阶段
+  ✔ L1 阶段含 run_state / health / progress / block_code
+  ✔ L1 连续阶段不伪造百分比
+  ✔ L5 识别详情  —— {"code":0,"message":"OK","detail":"","data":{"observation_id":"SzIxMDUrNjI4X-adreW3nuS-p1_ljZfkuqzmlrnlkJEvZ3JvdXBfYWJjMTIzZGVmNDU2Nzg5MF9Ub1TmnIDnu4guanNvbg","schema_version":"traffic-observation-gro
+  ✔ L5 图片不可用时给原因
+  ✔ L5 时间窗质量
+  ✔ L6 分析详情  —— {"code":0,"message":"OK","detail":"","data":{"event_id":"SzIxMDUrNjI4X-adreW3nuS-p1_ljZfkuqzmlrnlkJEvZ3JvdXBfYWJjMTIzZGVmNDU2Nzg5MF9Ub1TmnIDnu4guanNvbg","case_i
+  ✔ L7 仿真详情  —— {"code":0,"message":"OK","detail":"","data":{"event_id":"SzIxMDUrNjI4X-adreW3nuS-p1_ljZfkuqzmlrnlkJEvZ3JvdXBfYWJjMTIzZGVmNDU2Nzg5MF9Ub1TmnIDnu4guanNvbg","case_i
+  ✔ L9 建议详情  —— {"code":0,"message":"OK","detail":"","data":{"event_id":"SzIxMDUrNjI4X-adreW3nuS-p1_ljZfkuqzmlrnlkJEvZ3JvdXBfYWJjMTIzZGVmNDU2Nzg5MF9Ub1TmnIDnu4guanNvbg","case_i
+  ✔ K3 任务不存在 → 6001  —— {"code":6001,"message":"截图任务不存在","detail":"任务「cap-not-exist」不存在或已删除。","data":null,"traceId":"trp-ctl-74128f15072240ef","
+  ✔ R2 作业不存在 → 6011
+  ✔ R8 日志不存在 → 6011
+  ✔ K15 选择会话不存在 → 6011
+  ✔ L3 非拥堵 → 6006  —— {"code":6006,"message":"该能力尚未接入","detail":"异常类型「long_stop」未接入：识别、分析、验证、建议四端任一缺失即保持禁用；当前只有拥堵可用。","data":null,"traceId":"t
+  ✔ L1 未接入类型 → 6006
+  ✔ 写操作缺 request_id → 1001  —— {"code":1001,"message":"请求参数非法","detail":"写操作必须携带 request_id（请求体、查询参数或 X-Request-Id 头）。","data":null,"traceId":"trp-ctl-
+  ✔ K13 合法绑定 valid=true  —— {"code":0,"message":"OK","detail":"","data":{"valid":true,"errors":[],"warnings":[],"normalized_binding":{"channel_folder":"K2109+380_南京侧_杭州方向","output_root":"C:\\Users\\asus\\AppData\\Local\\Temp\\tr
+  ✔ K2 建绑成功  —— {"code":0,"message":"OK","detail":"","data":{"task":{"task_id":"cap-2224b21456b1","name":"重复绑定","version":1,"channel_folder":"K2109+380_南京侧_杭州方向","channel":{"folder":"K2109+380_南京侧_杭州方向","stake":"K210
+  ✔ K2 output_subdir 等于通道目录
+  ✔ 重复通道绑定 → 6003  —— {"code":6003,"message":"通道已绑定其他任务","detail":"通道「K2109+380_南京侧_杭州方向」已绑定任务「重复绑定」，一个通道全系统最多一个未删除任务。","data":{"errors":[{"code":6003,"field":"channelFolder","messag
+  ✔ 错误子目录 → 6003  —— {"code":6003,"message":"输出子目录必须等于通道目录","detail":"outputSubdir「别的目录」与通道目录「K2107+250_南京侧_杭州方向」不一致。","data":{"errors":[{"code":6003,"field":"outputSubdir","message
+  ✔ 路径越白名单 → 6004  —— {"code":6004,"message":"路径不在允许范围内","detail":"路径越出控制面批准根目录。","data":{"errors":[{"code":6004,"field":"outputRoot","message":"路径不在允许范围内","detail":"路径越出控制面批准根目录。"}]
+  ✔ 路径逃逸 → 6004  —— {"code":6004,"message":"路径不在允许范围内","detail":"拒绝包含 .. 的路径。","data":{"errors":[{"code":6004,"field":"outputRoot","message":"路径不在允许范围内","detail":"拒绝包含 .. 的路径。"}],"
+  ✔ 非 5000ms 间隔 → 6006  —— {"code":6006,"message":"截图间隔暂不支持自定义","detail":"当前链路固定 5 秒；1000ms 只有在新适配器同时满足三帧 3~7 秒与 12 帧 50~65 秒时间窗后才可开放。","data":{"errors":[{"code":6006,"field":"intervalMs"
+  ✔ 越界负坐标区域被明确拒绝并说明原因  —— 本机虚拟屏幕 {"x":0,"y":0,"width":1707,"height":960}；{"code":0,"message":"OK","detail":"","data":{"valid":false,"errors":[{"code":1001,"field":"region","message":"请求参数非法","detail":"区域超出虚拟屏幕范围（0,0 1707x960）。"}],"wa
+  ✔ K11 返回虚拟屏幕与显示器  —— {"x":0,"y":0,"width":1707,"height":960}
+  ✔ 版本冲突 → 6012  —— {"code":6012,"message":"配置版本已变化，请刷新后重试","detail":"提交 version=99，服务端当前 version=1。","data":null,"traceId":"trp-ctl-b9bd1e225c1f48a7","timestamp":"2026-12-10 02:50
+  ✔ request_id 幂等返回首次结果  —— {"code":0,"message":"OK","detail":"","data":{"task":{"task_id":"cap-2224b21456b1","name":"重复绑定","version":1,"channel_folder":"K2109+380_南京侧_杭州方向","channel":{"fo
+  ✔ S5 无试拍记录启动 → 6002  —— {"code":6002,"message":"当前状态不允许该操作","detail":"该任务没有单路试拍记录；启动前必须先试拍并确认「画面—桩号—侧别—方向—目录」一致。","data":null,"traceId":"trp-ctl-f556d0a4b4674651","timestamp":"2026-12-10 02:50:23"}
+  ✔ 未运行时暂停 → 6002  —— {"code":6002,"message":"当前状态不允许该操作","detail":"任务当前状态为「未启动」，不允许暂停。","data":null,"traceId":"trp-ctl-fc66deaaa6dd42c2","timestamp":"2026-12-10 02:50:23"}
+  ✔ R1 未确认同步前清理 → 1001  —— {"code":1001,"message":"请求参数非法","detail":"同步脚本会先执行原图清理，必须显式确认（confirmPrecleanup=true）。","data":null,"traceId":"trp-ctl-8508d782978a4f7e","timestamp":"2026-12-10
+  ✔ R3 预检只读不删文件  —— {"code":0,"message":"OK","detail":"","data":{"dry_run":true,"job":{"job_id":"job-75d6b32967d0","kind":"cleanup","state":"succeeded","queued_at":"2026-12-10 02:50:23","started_at":"2026-12-10 02:50:23"
+  ✔ R3 返回策略哈希与风险提示
+  ✔ R3 策略哈希不一致 → 6012  —— {"code":6012,"message":"配置版本已变化，请刷新后重试","detail":"策略哈希不一致：提交「pol-deadbeef」，当前「pol-99264200」。请重新预检。","data":null,"traceId":"trp-ctl-00e1d5a9a1244400","timestamp"
+  ✔ R3 未勾选确认 → 6002  —— {"code":6002,"message":"当前状态不允许该操作","detail":"清理是破坏性动作，必须先预检并勾选确认后才能执行。","data":null,"traceId":"trp-ctl-339d476701434d02","timestamp":"2026-12-10 02:50:23"}
+  ✔ R4 清理状态  —— {"code":0,"message":"OK","detail":"","data":{"job":{"job_id":"job-75d6b32967d0","kind":"cleanup","state":"succeeded","queued_at":"2026-12-10 02:50:23","started_
+  ✔ R5 分析器启动被拒绝（6010 / 6006）  —— {"code":6006,"message":"该能力尚未接入","detail":"分析器接管与启动属于 R2，本期未实现。","data":null,"traceId":"trp-ctl-f552538c6f77436a","timestamp":"2026-12-10 02:50:24"}
+  ✔ R6 分析器停止被拒绝（6010 / 6006）  —— {"code":6006,"message":"该能力尚未接入","detail":"分析器接管与停止属于 R2，本期未实现。","data":null,"traceId":"trp-ctl-c6ba138a3e4f4925","timestamp":"2026-12-10 02:50:25"}
+  ✔ K14 无交互桌面 → 6009（或成功）  —— {"code":0,"message":"OK","detail":"","data":{"selection_id":"sel-2adcf055b58f","status":"selecting","simulated":false,"expires_at":"2026-12-10 02:50:25"},"trace
+  ✔ K16 自检框选立即取消  —— {"code":0,"message":"OK","detail":"","data":{"selection_id":"sel-2adcf055b58f","status":"cancelled","task_config_changed":false},"traceId":"trp-ctl-0837aff1bcdd
+  ✔ K10 任务日志  —— {"code":0,"message":"OK","detail":"","data":{"task_id":"cap-2224b21456b1","state":"not_started","entries":[],"next_cursor":null,"has_more":false},"traceId":"trp
+
+（跳过真实截图：加 --screen 可实测一次单路试拍）
+
+=== 4b. 来源校验（S1）与同步退出码（B3） ===
+  ✔ S1 非法 Origin 被拒（403）  —— 403 {"code":1001,"message":"请求被拒绝","detail":"Origin「http://evil.example.com」不在允许范围内（仅本机与 file://）。","data":null,"traceId":"t
+  ✔ S1 非法 Host 被拒（403）  —— 403 {"code":1001,"message":"请求被拒绝","detail":"Host「evil.example.com」不在允许范围内。","data":null,"traceId":"trp-srv-2026121002502575
+  ✔ S1 预检不能绕过校验  —— 403
+  ✔ S1 file:// 的 Origin null 放行  —— 200 {"code":0,"message":"OK","detail":"","data":{"page":1,"page_size":20,"total":1,"items":[{"task_id":"
+  ✔ S1 本机来源放行  —— 200
+  ✔ S1 不再回显 CORS *  —— http://127.0.0.1:8793
+  ✔ B3 非零退出不记为成功且不刷新最近成功 + B2 health 阈值单位正确  —— UNIT_OK
+
+  ✔ S2 stub 长时作业取消后进程树确认全部消失  —— TREE_BEFORE=[33864, 47780]
+TERMINATE={"terminated": true, "reason": "tree_terminated", "exit_code": 1, "tree": [33864, 47780], "survivors": []}
+TREE_AFTER_ALIVE=[]
+CANCEL_GUARD_OK
+UNIT_CANCEL_OK
+
+  ✔ S2 取消前进程树含子进程（>=2）  —— [33864, 47780]
+  ✔ S2 terminate 返回 terminated=true 且确有退出码证据  —— {"terminated": true, "reason": "tree_terminated", "exit_code": 1, "tree": [33864, 47780], "survivors": []}
+  ✔ S2 取消后进程树无存活进程  —— TREE_AFTER_ALIVE=[]
+  ✔ S2 未跟踪到进程时不得返回 terminated=true  —— TREE_BEFORE=[33864, 47780]
+TERMINATE={"terminated": true, "reason": "tree_terminated", "exit_code": 1, "tree": [33864, 47780], "survivors": []}
+TREE_AFTER_ALIVE=[]
+CANCEL_GUARD_OK
+UNIT_CANCEL_OK
+
+  ✔ 原生框选结果父目录缺失时仍能安全写出  —— UNIT_SELECTION_CANCEL_OK
+SELECTION_WRITE=
+UNIT_SELECTION_WRITE_OK
+
+  ✔ 原生框选取消后真实进程已回收  —— UNIT_SELECTION_CANCEL_OK
+SELECTION_WRITE=
+UNIT_SELECTION_WRITE_OK
+
+
+=== 5. 部署包只读 ===
+  ✔ 部署包文件数量未变  —— 131 → 131
+  ✔ 部署包内容与时间戳均未变化
+  ✔ 控制面运行期文件写在 runtime 目录  —— C:\Users\asus\AppData\Local\Temp\trip-cp-NtY3vw\runtime
+
+=== 6. 启动脚本与依赖 ===
+  ✔ 新增 bat 为 CRLF  —— LF=9 CRLF=9
+  ✔ 新增 bat 为 GBK 且中文可解码  —— @echo off
+chcp 936 >nul
+cd /d "%~dp0"
+echo [TRIP] 正在启动前端静
+  ✔ 服务端只用 Python 标准库
+
+通过 90 项，失败 0 项

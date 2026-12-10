@@ -1,0 +1,1995 @@
+{
+ "url": "web/index.html",
+ "at": "2026-12-09T12:09:11.439Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 4,
+   "filled": [
+    0.83,
+    0.89,
+    1,
+    0.69
+   ],
+   "motion": {
+    "elements": 16,
+    "css": 16,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 3150,
+     "screens": 3.5,
+     "words": 523,
+     "img": 0,
+     "video": 0,
+     "canvas": 0,
+     "svg": 50,
+     "sections": 5,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "态势总览",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 22,
+     "vw": 1.5,
+     "font": "Microsoft YaHei UI",
+     "weight": 600,
+     "tracking": 0,
+     "leading": 1.3,
+     "top": 80,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "态势总览",
+     "words": 1,
+     "lines": 1,
+     "size": 22,
+     "font": "Microsoft YaHei UI"
+    },
+    "headings": [
+     {
+      "text": "5 起",
+      "words": 2,
+      "chars": 3,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "left",
+      "widthRatio": 0.02,
+      "top": 153,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "13 / 14 台",
+      "words": 4,
+      "chars": 9,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "right",
+      "widthRatio": 0.09,
+      "top": 163,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "2 个",
+      "words": 2,
+      "chars": 3,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "right",
+      "widthRatio": 0.02,
+      "top": 163,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "1 / 1 起",
+      "words": 4,
+      "chars": 7,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.06,
+      "top": 175,
+      "tag": "div",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 4,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 4,
+     "medianWords": 4,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Microsoft YaHei UI",
+       "share": 0.9,
+       "mono": false
+      },
+      {
+       "family": "Cascadia Mono",
+       "share": 0.1,
+       "mono": true
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      12,
+      13,
+      14,
+      16,
+      22,
+      30
+     ],
+     "sizeCount": 6,
+     "notLoaded": [],
+     "body": {
+      "font": "Microsoft YaHei UI",
+      "size": 13,
+      "leading": 1.55,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 5
+     },
+     "measureChars": 172,
+     "max": {
+      "size": 30,
+      "vw": 2.1,
+      "font": "Microsoft YaHei UI",
+      "text": "5"
+     },
+     "monoShare": 0.1,
+     "monoProseShare": 0.1,
+     "monoFamilies": [
+      "Cascadia Mono"
+     ],
+     "monoSamples": [
+      "traffic-observation-group-v1",
+      "congestion-analysis-v1",
+      "tot-candidates-v1",
+      "tot-validation-v1",
+      "tot-revisions-v1",
+      "tot-final-v1"
+     ],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.14,
+     "centerShare": 0.13,
+     "smallText": 8
+    },
+    "eyebrows": [
+     {
+      "text": "球机与桩号",
+      "above": "2 个",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 80
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f4f7fb",
+     "bodyBgHsl": {
+      "h": 214,
+      "s": 0.47,
+      "l": 0.97
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 2068,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#4b5e70",
+       "share": 0.42
+      },
+      {
+       "color": "#182635",
+       "share": 0.26
+      },
+      {
+       "color": "#5f6f80",
+       "share": 0.14
+      },
+      {
+       "color": "#9a5b00",
+       "share": 0.08
+      },
+      {
+       "color": "#17559e",
+       "share": 0.04
+      }
+     ],
+     "button": {
+      "bg": "#1e6ee6",
+      "hsl": {
+       "h": 216,
+       "s": 0.8,
+       "l": 0.51
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 8,
+     "inHero": 4,
+     "radius": 6,
+     "height": 28,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "跳到主内容",
+      "总览",
+      "球机与桩号",
+      "处置待办事件"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 24,
+     "hairlineSamples": [
+      "header.app-topbar 1440px",
+      "nav#app-nav.app-sidebar 216px",
+      "span.pipeline-card__head 347px",
+      "span.pipeline-card__head 347px",
+      "span.pipeline-card__head 347px"
+     ],
+     "outlinedBoxes": 19,
+     "dashed": 13,
+     "blurred": 0,
+     "roundedBoxes": 19,
+     "boxRadius": 12,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 149
+      },
+      {
+       "count": 3,
+       "iconTopped": true,
+       "rounded": true,
+       "top": 1115
+      }
+     ]
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 0,
+     "fixed": true,
+     "height": 56,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": []
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 3150,
+    "margins": {
+     "left": 52,
+     "right": 41
+    },
+    "sections": [
+     {
+      "sel": "div#ov-metrics.page__section",
+      "tag": "div",
+      "top": 149,
+      "height": 132,
+      "words": 20,
+      "media": 0,
+      "middle": 170,
+      "heading": {
+       "text": "1 / 1",
+       "size": 30,
+       "tag": "div"
+      },
+      "left": 245,
+      "right": 94,
+      "textLeft": 245,
+      "textRight": 94,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 305,
+      "height": 756,
+      "words": 140,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "六阶段流水线",
+       "size": 14,
+       "tag": "h2"
+      },
+      "left": 240,
+      "right": 24,
+      "textLeft": 240,
+      "textRight": 41,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 1085,
+      "height": 425,
+      "words": 65,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "拥堵",
+       "size": 16,
+       "tag": "h3"
+      },
+      "left": 240,
+      "right": 42,
+      "textLeft": 240,
+      "textRight": 42,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 1534,
+      "height": 510,
+      "words": 89,
+      "media": 0,
+      "middle": 24,
+      "heading": {
+       "text": "杭州侧 · 南京方向",
+       "size": 16,
+       "tag": "h2"
+      },
+      "left": 240,
+      "right": 70,
+      "textLeft": 240,
+      "textRight": 70,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 2068,
+      "height": 1059,
+      "words": 151,
+      "media": 0,
+      "middle": 79,
+      "heading": {
+       "text": "待处置事件",
+       "size": 16,
+       "tag": "h2"
+      },
+      "left": 265,
+      "right": 54,
+      "textLeft": 265,
+      "textRight": 54,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "态势总览",
+      "size": 22,
+      "top": 80,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 240,
+      "n": 4
+     },
+     {
+      "x": 257,
+      "n": 4
+     },
+     {
+      "x": 1052,
+      "n": 3
+     },
+     {
+      "x": 304,
+      "n": 2
+     },
+     {
+      "x": 332,
+      "n": 1
+     },
+     {
+      "x": 654,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 15,
+    "bodySize": 13,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0.06,
+    "voidBox": {
+     "x": 0,
+     "y": 600,
+     "w": 240,
+     "h": 300
+    }
+   },
+   "app": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "dark": false,
+    "ground": "#f4f7fb",
+    "sidebar": {
+     "w": 216,
+     "tag": "nav",
+     "links": 11,
+     "share": 0.15
+    },
+    "topbar": {
+     "h": 56
+    },
+    "canvas": {
+     "left": 24,
+     "right": 41
+    },
+    "hero": {
+     "text": "态势总览",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 22,
+     "vw": 1.5,
+     "font": "Microsoft YaHei UI",
+     "weight": 600,
+     "tracking": 0,
+     "leading": 1.3,
+     "top": 80,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 19,
+     "firstScreen": 11,
+     "ragged": [
+      {
+       "diff": 248,
+       "top": 2068
+      }
+     ],
+     "voids": [
+      {
+       "gap": 106,
+       "at": 825,
+       "panel": "建议"
+      },
+      {
+       "gap": 94,
+       "at": 494,
+       "panel": "同步"
+      },
+      {
+       "gap": 66,
+       "at": 522,
+       "panel": "YOLO 识别"
+      },
+      {
+       "gap": 62,
+       "at": 1334,
+       "panel": "长时间停车"
+      }
+     ]
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 21,
+     "radii": [
+      [
+       12,
+       19
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       6,
+       1
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 1,
+     "hues": 1,
+     "samples": [
+      {
+       "hue": 216,
+       "size": 32,
+       "radius": "8px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 6,
+     "tabularShare": 1,
+     "kpiMax": 13
+    },
+    "rows": {
+     "count": 5,
+     "median": 83
+    },
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.09,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      12,
+      13,
+      14,
+      16,
+      22,
+      30
+     ]
+    },
+    "title": {
+     "text": "态势总览",
+     "size": 22,
+     "top": 80
+    },
+    "colourShare": 0.014
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 6,
+   "filled": [
+    0.72,
+    0.53,
+    0.86,
+    0.93,
+    0.9,
+    0.89
+   ],
+   "motion": {
+    "elements": 16,
+    "css": 16,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 5396,
+     "screens": 5.3,
+     "words": 510,
+     "img": 0,
+     "video": 0,
+     "canvas": 0,
+     "svg": 50,
+     "sections": 5,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 2,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "态势总览",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 22,
+     "vw": 2.9,
+     "font": "Microsoft YaHei UI",
+     "weight": 600,
+     "tracking": 0,
+     "leading": 1.3,
+     "top": 121,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "态势总览",
+     "words": 1,
+     "lines": 1,
+     "size": 22,
+     "font": "Microsoft YaHei UI"
+    },
+    "headings": [
+     {
+      "text": "5 起",
+      "words": 2,
+      "chars": 3,
+      "lines": 1,
+      "size": 30,
+      "vw": 3.9,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "left",
+      "widthRatio": 0.05,
+      "top": 224,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "1 / 1 起",
+      "words": 4,
+      "chars": 7,
+      "lines": 1,
+      "size": 30,
+      "vw": 3.9,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "right",
+      "widthRatio": 0.11,
+      "top": 237,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "13 / 14 台",
+      "words": 4,
+      "chars": 9,
+      "lines": 1,
+      "size": 30,
+      "vw": 3.9,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "left",
+      "widthRatio": 0.16,
+      "top": 356,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "2 个",
+      "words": 2,
+      "chars": 3,
+      "lines": 1,
+      "size": 30,
+      "vw": 3.9,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "right",
+      "widthRatio": 0.05,
+      "top": 356,
+      "tag": "div",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 4,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 4,
+     "medianWords": 4,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Microsoft YaHei UI",
+       "share": 0.89,
+       "mono": false
+      },
+      {
+       "family": "Cascadia Mono",
+       "share": 0.11,
+       "mono": true
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      12,
+      13,
+      14,
+      16,
+      22,
+      30
+     ],
+     "sizeCount": 6,
+     "notLoaded": [],
+     "body": {
+      "font": "Microsoft YaHei UI",
+      "size": 13,
+      "leading": 1.55,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 5
+     },
+     "measureChars": 104,
+     "max": {
+      "size": 30,
+      "vw": 3.9,
+      "font": "Microsoft YaHei UI",
+      "text": "5"
+     },
+     "monoShare": 0.11,
+     "monoProseShare": 0.11,
+     "monoFamilies": [
+      "Cascadia Mono"
+     ],
+     "monoSamples": [
+      "traffic-observation-group-v1",
+      "congestion-analysis-v1",
+      "tot-candidates-v1",
+      "tot-validation-v1",
+      "tot-revisions-v1",
+      "tot-final-v1"
+     ],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.13,
+     "centerShare": 0.13,
+     "smallText": 8
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f4f7fb",
+     "bodyBgHsl": {
+      "h": 214,
+      "s": 0.47,
+      "l": 0.97
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 3779,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#4b5e70",
+       "share": 0.42
+      },
+      {
+       "color": "#182635",
+       "share": 0.26
+      },
+      {
+       "color": "#5f6f80",
+       "share": 0.15
+      },
+      {
+       "color": "#9a5b00",
+       "share": 0.08
+      },
+      {
+       "color": "#17559e",
+       "share": 0.04
+      }
+     ],
+     "button": {
+      "bg": "#1e6ee6",
+      "hsl": {
+       "h": 216,
+       "s": 0.8,
+       "l": 0.51
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 8,
+     "inHero": 4,
+     "radius": 6,
+     "height": 28,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "跳到主内容",
+      "总览",
+      "球机与桩号",
+      "处置待办事件"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 24,
+     "hairlineSamples": [
+      "header.app-topbar 768px",
+      "nav#app-nav.app-sidebar 768px",
+      "span.pipeline-card__head 330px",
+      "span.pipeline-card__head 330px",
+      "span.pipeline-card__head 330px"
+     ],
+     "outlinedBoxes": 21,
+     "dashed": 13,
+     "blurred": 0,
+     "roundedBoxes": 21,
+     "boxRadius": 12,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 210
+      }
+     ]
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 0,
+     "fixed": true,
+     "height": 56,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": []
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 5396,
+    "margins": {
+     "left": 16,
+     "right": 38
+    },
+    "sections": [
+     {
+      "sel": "div#ov-metrics.page__section",
+      "tag": "div",
+      "top": 210,
+      "height": 264,
+      "words": 20,
+      "media": 0,
+      "middle": 156,
+      "heading": {
+       "text": "1 / 1",
+       "size": 30,
+       "tag": "div"
+      },
+      "left": 47,
+      "right": 125,
+      "textLeft": 47,
+      "textRight": 125,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 498,
+      "height": 1829,
+      "words": 140,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "六阶段流水线",
+       "size": 14,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 38,
+      "textLeft": 16,
+      "textRight": 38,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 2351,
+      "height": 852,
+      "words": 65,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "拥堵",
+       "size": 16,
+       "tag": "h3"
+      },
+      "left": 16,
+      "right": 26,
+      "textLeft": 16,
+      "textRight": 26,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 3226,
+      "height": 529,
+      "words": 84,
+      "media": 0,
+      "middle": 13,
+      "heading": {
+       "text": "杭州侧 · 南京方向",
+       "size": 16,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 52,
+      "textLeft": 16,
+      "textRight": 52,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 3779,
+      "height": 1601,
+      "words": 151,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "待处置事件",
+       "size": 16,
+       "tag": "h2"
+      },
+      "left": 41,
+      "right": 46,
+      "textLeft": 41,
+      "textRight": 46,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "态势总览",
+      "size": 22,
+      "top": 121,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [
+     {
+      "text": "事件中心",
+      "side": "right",
+      "px": 0
+     }
+    ],
+    "edges": [
+     {
+      "x": 33,
+      "n": 8
+     },
+     {
+      "x": 16,
+      "n": 4
+     },
+     {
+      "x": 80,
+      "n": 2
+     },
+     {
+      "x": 108,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 15,
+    "bodySize": 13,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "dark": false,
+    "ground": "#f4f7fb",
+    "sidebar": null,
+    "topbar": {
+     "h": 56
+    },
+    "canvas": {
+     "left": 16,
+     "right": -51
+    },
+    "hero": {
+     "text": "态势总览",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 22,
+     "vw": 2.9,
+     "font": "Microsoft YaHei UI",
+     "weight": 600,
+     "tracking": 0,
+     "leading": 1.3,
+     "top": 121,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 20,
+     "firstScreen": 6,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 22,
+     "radii": [
+      [
+       12,
+       19
+      ],
+      [
+       6,
+       3
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 1,
+     "hues": 1,
+     "samples": [
+      {
+       "hue": 216,
+       "size": 32,
+       "radius": "8px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 6,
+     "tabularShare": 1,
+     "kpiMax": 13
+    },
+    "rows": {
+     "count": 5,
+     "median": 104
+    },
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.09,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      12,
+      13,
+      14,
+      16,
+      22,
+      30
+     ]
+    },
+    "title": {
+     "text": "态势总览",
+     "size": 22,
+     "top": 121
+    },
+    "colourShare": 0.01
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 8,
+   "filled": [
+    0.6,
+    0.44,
+    0.5,
+    0.8,
+    0.76,
+    0.87,
+    0.93,
+    0.8
+   ],
+   "motion": {
+    "elements": 16,
+    "css": 16,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 6434,
+     "screens": 7.6,
+     "words": 492,
+     "img": 0,
+     "video": 0,
+     "canvas": 0,
+     "svg": 50,
+     "sections": 5,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 4,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "态势总览",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 22,
+     "vw": 5.6,
+     "font": "Microsoft YaHei UI",
+     "weight": 600,
+     "tracking": 0,
+     "leading": 1.3,
+     "top": 121,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "态势总览",
+     "words": 1,
+     "lines": 1,
+     "size": 22,
+     "font": "Microsoft YaHei UI"
+    },
+    "headings": [
+     {
+      "text": "态势总览",
+      "words": 1,
+      "chars": 4,
+      "lines": 1,
+      "size": 22,
+      "vw": 5.6,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.3,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 121,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "5 起",
+      "words": 2,
+      "chars": 3,
+      "lines": 1,
+      "size": 30,
+      "vw": 7.7,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "left",
+      "widthRatio": 0.09,
+      "top": 258,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "1 / 1 起",
+      "words": 4,
+      "chars": 7,
+      "lines": 1,
+      "size": 30,
+      "vw": 7.7,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "right",
+      "widthRatio": 0.22,
+      "top": 281,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "13 / 14 台",
+      "words": 4,
+      "chars": 9,
+      "lines": 1,
+      "size": 30,
+      "vw": 7.7,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "left",
+      "widthRatio": 0.32,
+      "top": 400,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "2 个",
+      "words": 2,
+      "chars": 3,
+      "lines": 1,
+      "size": 30,
+      "vw": 7.7,
+      "font": "Microsoft YaHei UI",
+      "weight": 600,
+      "tracking": 0,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "right",
+      "widthRatio": 0.09,
+      "top": 400,
+      "tag": "div",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 5,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 4,
+     "medianWords": 2,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Microsoft YaHei UI",
+       "share": 0.89,
+       "mono": false
+      },
+      {
+       "family": "Cascadia Mono",
+       "share": 0.11,
+       "mono": true
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      12,
+      13,
+      14,
+      16,
+      22,
+      30
+     ],
+     "sizeCount": 6,
+     "notLoaded": [],
+     "body": {
+      "font": "Microsoft YaHei UI",
+      "size": 13,
+      "leading": 1.55,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 5
+     },
+     "measureChars": 46,
+     "max": {
+      "size": 30,
+      "vw": 7.7,
+      "font": "Microsoft YaHei UI",
+      "text": "5"
+     },
+     "monoShare": 0.11,
+     "monoProseShare": 0.11,
+     "monoFamilies": [
+      "Cascadia Mono"
+     ],
+     "monoSamples": [
+      "traffic-observation-group-v1",
+      "congestion-analysis-v1",
+      "tot-candidates-v1",
+      "tot-validation-v1",
+      "tot-revisions-v1",
+      "tot-final-v1"
+     ],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.14,
+     "centerShare": 0.13,
+     "smallText": 7
+    },
+    "eyebrows": [
+     {
+      "text": "球机与桩号",
+      "above": "5 起",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 206
+     },
+     {
+      "text": "处置待办事件",
+      "above": "1 / 1 起",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 14,
+      "top": 206
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f4f7fb",
+     "bodyBgHsl": {
+      "h": 214,
+      "s": 0.47,
+      "l": 0.97
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#ffffff",
+       "top": 2945,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#4b5e70",
+       "share": 0.41
+      },
+      {
+       "color": "#182635",
+       "share": 0.27
+      },
+      {
+       "color": "#5f6f80",
+       "share": 0.15
+      },
+      {
+       "color": "#9a5b00",
+       "share": 0.08
+      },
+      {
+       "color": "#17559e",
+       "share": 0.04
+      }
+     ],
+     "button": {
+      "bg": "#1e6ee6",
+      "hsl": {
+       "h": 216,
+       "s": 0.8,
+       "l": 0.51
+      },
+      "fg": "#ffffff"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 8,
+     "inHero": 4,
+     "radius": 6,
+     "height": 28,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "跳到主内容",
+      "总览",
+      "球机与桩号",
+      "处置待办事件"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 18,
+     "hairlineSamples": [
+      "header.app-topbar 390px",
+      "nav#app-nav.app-sidebar 390px",
+      "div.kv__row 340px",
+      "div.kv__row 340px",
+      "div.kv__row 340px"
+     ],
+     "outlinedBoxes": 21,
+     "dashed": 13,
+     "blurred": 0,
+     "roundedBoxes": 21,
+     "boxRadius": 12,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 4,
+       "iconTopped": false,
+       "rounded": true,
+       "top": 254
+      }
+     ]
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 0,
+     "fixed": true,
+     "height": 56,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": []
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 6434,
+    "margins": {
+     "left": 16,
+     "right": 23
+    },
+    "sections": [
+     {
+      "sel": "div#ov-metrics.page__section",
+      "tag": "div",
+      "top": 254,
+      "height": 264,
+      "words": 20,
+      "media": 0,
+      "middle": 32,
+      "heading": {
+       "text": "1 / 1",
+       "size": 30,
+       "tag": "div"
+      },
+      "left": 17,
+      "right": 30,
+      "textLeft": 17,
+      "textRight": 30,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 542,
+      "height": 2328,
+      "words": 140,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "六阶段流水线",
+       "size": 14,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 27,
+      "textLeft": 16,
+      "textRight": 27,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 2893,
+      "height": 1055,
+      "words": 65,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "拥堵",
+       "size": 16,
+       "tag": "h3"
+      },
+      "left": 16,
+      "right": 18,
+      "textLeft": 16,
+      "textRight": 18,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 3973,
+      "height": 615,
+      "words": 61,
+      "media": 0,
+      "middle": 2,
+      "heading": {
+       "text": "杭州侧 · 南京方向",
+       "size": 16,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 41,
+      "textLeft": 16,
+      "textRight": 41,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.page__section",
+      "tag": "div",
+      "top": 4612,
+      "height": 1806,
+      "words": 118,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "待处置事件",
+       "size": 16,
+       "tag": "h2"
+      },
+      "left": 41,
+      "right": 41,
+      "textLeft": 41,
+      "textRight": 41,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "态势总览",
+      "size": 22,
+      "top": 121,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 33,
+      "n": 8
+     },
+     {
+      "x": 16,
+      "n": 4
+     }
+    ],
+    "leftBlocks": 12,
+    "bodySize": 13,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "dark": false,
+    "ground": "#f4f7fb",
+    "sidebar": null,
+    "topbar": {
+     "h": 56
+    },
+    "canvas": {
+     "left": 16,
+     "right": -429
+    },
+    "hero": {
+     "text": "态势总览",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 22,
+     "vw": 5.6,
+     "font": "Microsoft YaHei UI",
+     "weight": 600,
+     "tracking": 0,
+     "leading": 1.3,
+     "top": 121,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 20,
+     "firstScreen": 5,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 25,
+     "radii": [
+      [
+       12,
+       19
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 1,
+     "hues": 1,
+     "samples": [
+      {
+       "hue": 216,
+       "size": 32,
+       "radius": "8px"
+      }
+     ]
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 6,
+     "tabularShare": 1,
+     "kpiMax": 13
+    },
+    "rows": {
+     "count": 5,
+     "median": 104
+    },
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.08,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      12,
+      13,
+      14,
+      16,
+      22,
+      30
+     ]
+    },
+    "title": {
+     "text": "态势总览",
+     "size": 22,
+     "top": 121
+    },
+    "colourShare": 0.023
+   },
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "WARN",
+   "id": "ragged-row",
+   "width": 1440,
+   "message": "1 pair(s) of cards in one row end at different heights (by 248px).",
+   "fix": "Cards that share a row share a bottom edge: balance them by their content (the same number of rows, a block of similar height beside it), or stack them. In testing, ragged rows were marked down every time."
+  },
+  {
+   "level": "WARN",
+   "id": "panel-void",
+   "width": 1440,
+   "message": "4 card(s) hold a blank band inside: 106px in \"建议\", 94px in \"同步\", 66px in \"YOLO 识别\".",
+   "fix": "A card stretches to its neighbour only when it has content to fill. Keep a legend or a note directly under its chart (only an action or a total may sit at a stretched card's foot), let a short card keep its own height (align-items: start), and let a filtered block shrink to its rows."
+  },
+  {
+   "level": "FAIL",
+   "id": "edge-text",
+   "width": 768,
+   "message": "1 text block(s) sit within 16px of the screen edge: \"事件中心\" (0px from the right)",
+   "fix": "Keep text inside the page margin (16–32px or more). Only display type deliberately bled past the edge may touch it."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "D:\\东南大学\\项目\\课题组\\TRIP\\溧阳交警TRIP落地\\部署\\前端\\.taste-skill\\after-1\\desktop-fold.jpg",
+   "pages": [
+    "D:\\东南大学\\项目\\课题组\\TRIP\\溧阳交警TRIP落地\\部署\\前端\\.taste-skill\\after-1\\desktop-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "D:\\东南大学\\项目\\课题组\\TRIP\\溧阳交警TRIP落地\\部署\\前端\\.taste-skill\\after-1\\tablet-fold.jpg",
+   "pages": [
+    "D:\\东南大学\\项目\\课题组\\TRIP\\溧阳交警TRIP落地\\部署\\前端\\.taste-skill\\after-1\\tablet-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "D:\\东南大学\\项目\\课题组\\TRIP\\溧阳交警TRIP落地\\部署\\前端\\.taste-skill\\after-1\\mobile-fold.jpg",
+   "pages": [
+    "D:\\东南大学\\项目\\课题组\\TRIP\\溧阳交警TRIP落地\\部署\\前端\\.taste-skill\\after-1\\mobile-page-01.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

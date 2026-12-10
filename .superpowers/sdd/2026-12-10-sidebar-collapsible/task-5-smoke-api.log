@@ -1,0 +1,22 @@
+
+=== 1. 接口目录（42 原接口 + 35 新接口 = 77 个） ===
+  catalogue 条目数：77
+
+=== 2. 逐接口调用（全部 ok 或符合预期的业务错误） ===
+
+=== 3. 核心业务流：列表 → 详情六阶段 → 候选 → 验证 → 最终方案 → 登记下发 → 撤销 ===
+
+=== 4. 故障注入 ===
+
+=== 5. 数据源切换（同一组方法签名） ===
+
+=== 6. 控制面：建绑 → 试拍 → 启动 → 暂停 → 停止；重复绑定 / 同步跳过 / 异常类型禁用 ===
+  事件列表：EVT-003:suppressed  EVT-011:pending  EVT-005C:processing  EVT-005B:manual  EVT-005A:dispatched  EVT-001:awaiting_confirm  EVT-004:light  EVT-002:no_safe_plan  EVT-007:blocked  EVT-008:error  EVT-009:error  EVT-010:revoked
+  六阶段：原始截图=done → YOLO 识别=done → 研判与候选=done → SUMO 验证=done → 大模型修订=done → 最终方案=done
+  排名：candidate_2_rev1:pass/0.6484  candidate_3:pass/0.6218  candidate_2:revise/0  candidate_1:reject/0
+  登记下发：{"operationId":"op-0005","eventId":"EVT-001","planId":"candidate_2_rev1","status":"dispatched","dispatchedAt":"2026-12-07 20:15:04","operator":"张警官"}
+[TRIP.http] 响应体非 JSON，前 500 字符： <html><body>not a json envelope</body></html>
+
+----------------------------------------
+通过 263 项，失败 0 项
+接口层冒烟测试全部通过。

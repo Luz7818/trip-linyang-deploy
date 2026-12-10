@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案台账 · 溧阳交警 TRIP 路网安全智能体</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+<script src="js/core/sidebarState.js"></script>
+</head>
+<body data-page="plans">
+<a class="skip-link" href="#main">跳到主内容</a>
+
+<div class="app">
+  <header class="app-topbar">
+    <div class="app-topbar__brand">
+      <span class="app-topbar__logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </span>
+      <div class="app-topbar__names">
+        <div class="app-topbar__title">溧阳交警 · TRIP 路网安全智能体</div>
+        <div class="app-topbar__sub">G25 长深高速 · 杭州侧 / 南京侧 · 桩号 K2097+291 – K2112+116</div>
+      </div>
+    </div>
+    <div class="app-topbar__spacer"></div>
+    <div class="app-topbar__status" id="topbar-health" aria-live="polite"></div>
+    <div class="app-topbar__meta" id="topbar-meta"></div>
+    <div class="app-topbar__source" id="topbar-source"></div>
+    <button type="button" class="icon-btn app-topbar__refresh" id="topbar-refresh" aria-label="刷新当前页面" title="刷新">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+    </button>
+  </header>
+
+  <div class="app-body">
+    <nav class="app-sidebar" id="app-nav" aria-label="主导航">
+        <!-- 静态预渲染导航（tools/prerender-nav.js 生成）：首帧即有菜单，避免换页时侧栏空白闪烁。 -->
+        <div class="app-sidebar__group" data-nav-group="main"><div class="app-sidebar__label">主流程</div><a class="nav-item" href="index.html" aria-label="总览" title="总览" data-nav-key="index"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 14 16 10"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg><span class="nav-item__text" style="--nav-index:0">总览</span></a><a class="nav-item" href="capture.html" aria-label="截图" title="截图" data-nav-key="capture"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg><span class="nav-item__text" style="--nav-index:1">截图</span></a><a class="nav-item" href="system.html#sync" aria-label="同步" title="同步" data-nav-key="sync"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg><span class="nav-item__text" style="--nav-index:2">同步</span></a><a class="nav-item" href="events.html#recognition" aria-label="YOLO 识别" title="YOLO 识别" data-nav-key="recognition"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span class="nav-item__text" style="--nav-index:3">YOLO 识别</span></a><a class="nav-item" href="events.html#analysis" aria-label="大模型分析" title="大模型分析" data-nav-key="analysis"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg><span class="nav-item__text" style="--nav-index:4">大模型分析</span></a><a class="nav-item" href="events.html#validation" aria-label="仿真与 ToT" title="仿真与 ToT" data-nav-key="validation"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><span class="nav-item__text" style="--nav-index:5">仿真与 ToT</span></a><a class="nav-item is-active" href="plans.html" aria-current="page" aria-label="建议" title="建议" data-nav-key="plans"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg><span class="nav-item__text" style="--nav-index:6">建议</span></a></div><div class="app-sidebar__group" data-nav-group="resource"><div class="app-sidebar__label">资源</div><a class="nav-item" href="events.html" aria-label="事件中心" title="事件中心" data-nav-key="events"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span class="nav-item__text" style="--nav-index:0">事件中心</span><span class="nav-item__count" data-nav-count="events" hidden></span></a><a class="nav-item" href="cameras.html" aria-label="通道与桩号" title="通道与桩号" data-nav-key="cameras"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"></path></svg><span class="nav-item__text" style="--nav-index:1">通道与桩号</span></a><a class="nav-item" href="agent.html" aria-label="智能体" title="智能体" data-nav-key="agent"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg><span class="nav-item__text" style="--nav-index:2">智能体</span></a><a class="nav-item" href="system.html" aria-label="系统" title="系统" data-nav-key="system"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><span class="nav-item__text" style="--nav-index:3">系统</span></a></div><button type="button" class="app-sidebar__toggle" data-sidebar-toggle="" aria-controls="app-nav" aria-expanded="true" aria-label="收起导航" title="收起导航"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg><span class="app-sidebar__toggle-text">收起导航</span></button>
+      </nav>
+
+    <main class="app-main" id="main">
+      <div class="page page--wide">
+        <div class="page__head">
+          <div class="page__titles">
+            <h1 class="page__title">方案台账</h1>
+            <p class="page__desc">每一套最终管控方案的限速区间、评分与下发记录。点击任意行查看限速梯度与候选排名。</p>
+          </div>
+          <div class="page__actions">
+            <button type="button" class="btn btn--ghost" id="btn-export-json">导出 JSON</button>
+            <button type="button" class="btn btn--ghost" id="btn-export-csv">导出 CSV</button>
+            <button type="button" class="btn btn--ghost" id="btn-reset">重置筛选</button>
+            <button type="button" class="btn btn--primary" id="btn-reload">刷新台账</button>
+          </div>
+        </div>
+
+        <div class="page__section">
+          <div class="chip-row" id="status-chips" role="group" aria-label="按业务状态筛选"></div>
+        </div>
+
+        <div class="page__section">
+          <form class="filter-bar" id="filter-form">
+            <div class="filter-bar__item">
+              <label class="field__label" for="f-status">状态</label>
+              <select class="select" id="f-status">
+                <option value="">全部状态</option>
+                <option value="awaiting_confirm">待确认</option>
+                <option value="dispatched">已下发</option>
+                <option value="revoked">已撤销</option>
+                <option value="no_safe_plan">无安全方案</option>
+                <option value="manual">转人工</option>
+              </select>
+            </div>
+            <div class="filter-bar__item">
+              <label class="field__label" for="f-camera">球机</label>
+              <select class="select" id="f-camera">
+                <option value="">全部球机</option>
+              </select>
+            </div>
+            <div class="filter-bar__item filter-bar__item--wide">
+              <label class="field__label" for="f-q">关键字</label>
+              <div class="search-box">
+                <span class="search-box__icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+                </span>
+                <input class="input input--search" id="f-q" type="search" maxlength="64" placeholder="方案编号 / 事件编号 / 桩号 / 下发人">
+              </div>
+            </div>
+            <div class="filter-bar__item">
+              <label class="field__label" for="f-from">生成时间起</label>
+              <input class="input" id="f-from" type="text" placeholder="2026-12-07 19:00:00" autocomplete="off">
+            </div>
+            <div class="filter-bar__item">
+              <label class="field__label" for="f-to">生成时间止</label>
+              <input class="input" id="f-to" type="text" placeholder="2026-12-07 21:00:00" autocomplete="off">
+            </div>
+            <div class="filter-bar__actions">
+              <button type="submit" class="btn btn--primary">应用筛选</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="page__section" id="list-region" aria-live="polite"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script defer src="js/config.js"></script>
+<script defer src="js/core/namespace.js"></script>
+<script defer src="js/core/format.js"></script>
+<script defer src="js/core/errors.js"></script>
+<script defer src="js/core/schema.js"></script>
+<script defer src="js/core/http.js"></script>
+<script defer src="js/core/dom.js"></script>
+<script defer src="js/core/store.js"></script>
+<script defer src="js/core/ui.js"></script>
+<script defer src="js/api/derive.js"></script>
+<script defer src="js/api/modules/system.js"></script>
+<script defer src="js/api/modules/events.js"></script>
+<script defer src="js/api/modules/cameras.js"></script>
+<script defer src="js/api/modules/traffic.js"></script>
+<script defer src="js/api/modules/tot.js"></script>
+<script defer src="js/api/modules/plans.js"></script>
+<script defer src="js/api/modules/agent.js"></script>
+<script defer src="js/api/modules/operations.js"></script>
+<script defer src="js/api/modules/capture.js"></script>
+<script defer src="js/api/modules/runtime.js"></script>
+<script defer src="js/api/modules/pipeline.js"></script>
+<script defer src="mock/meta.js"></script>
+<script defer src="mock/system.js"></script>
+<script defer src="mock/cameras.js"></script>
+<script defer src="mock/corridors.js"></script>
+<script defer src="mock/traffic.js"></script>
+<script defer src="mock/tot.js"></script>
+<script defer src="mock/operations.js"></script>
+<script defer src="mock/agent.js"></script>
+<script defer src="mock/plans.js"></script>
+<script defer src="mock/capture.js"></script>
+<script defer src="mock/runtime.js"></script>
+<script defer src="mock/pipeline.js"></script>
+<script defer src="mock/events/index.js"></script>
+<script defer src="mock/events/EVT-001.js"></script>
+<script defer src="mock/events/EVT-002.js"></script>
+<script defer src="mock/events/EVT-003.js"></script>
+<script defer src="mock/events/EVT-004.js"></script>
+<script defer src="mock/events/EVT-005A.js"></script>
+<script defer src="mock/events/EVT-005B.js"></script>
+<script defer src="mock/events/EVT-005C.js"></script>
+<script defer src="mock/events/EVT-007.js"></script>
+<script defer src="mock/events/EVT-008.js"></script>
+<script defer src="mock/events/EVT-009.js"></script>
+<script defer src="mock/events/EVT-010.js"></script>
+<script defer src="mock/events/EVT-011.js"></script>
+<script defer src="js/api/mock/mockStore.js"></script>
+<script defer src="js/api/mock/controlStore.js"></script>
+<script defer src="js/api/adapters/mockAdapter.js"></script>
+<script defer src="js/api/adapters/httpAdapter.js"></script>
+<script defer src="js/api/index.js"></script>
+<script defer src="js/pages/shared.js"></script>
+<script defer src="js/pages/plans.js"></script>
+</body>
+</html>

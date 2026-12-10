@@ -1,0 +1,35 @@
+Task 5 review package (no git; baseline snapshot vs current)
+
+===== tools/verify-ui.js =====
+--- .superpowers/sdd/2026-12-10-sidebar-collapsible/task-5-baseline/tools/verify-ui.js	2026-12-10 02:46:07.649864700 +0800
++++ 前端/tools/verify-ui.js	2026-12-10 02:48:31.616245500 +0800
+@@ -1556,6 +1556,29 @@
+       afterHashTab.inScope === true && afterHashTab.idx === 0, JSON.stringify(afterHashTab));
+ 
+     await cleaner.eval(CLEAR_PREF);
++
++    /* ================= 最终视觉证据 ================= */
++    section('最终视觉证据');
++
++    /*
++     * 四个页面都是本轮早已打开的标签页，截图前必须先 bringToFront：
++     * 后台标签页的合成帧可能不是当前状态，证据会失真。
++     * overlay 页此刻仍停在「抽屉打开」态（上面 Escape 让位两段都不关它），
++     * 先用真实 Escape 走一次完整关闭路径，再按简报真实点击触发器，
++     * 保证「overlay打开」证据确实是打开态，而不是把已开的抽屉关掉。
++     */
++    await wide.send('Page.bringToFront');
++    await shot(wide, 'UI-侧栏-展开-1440x900');
++    await medium.send('Page.bringToFront');
++    await shot(medium, 'UI-侧栏-收起-1000x800');
++    await narrow.send('Page.bringToFront');
++    await shot(narrow, 'UI-侧栏-overlay关闭-390x844');
++    await overlay.send('Page.bringToFront');
++    await overlay.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
++    await overlay.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
++    await sleep(400);
++    await overlay.click('#topbar-sidebar-toggle');
++    await shot(overlay, 'UI-侧栏-overlay打开-390x844');
+   } catch (e) {
+     check('验证过程未中断', false, String(e && e.message ? e.message : e));
+   } finally {

@@ -1,0 +1,14 @@
+[Unit]
+Description=TRIP YOLO vehicle congestion observer (three screenshots -> traffic metrics)
+After=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__PYTHON__ __DIR__/detect_daemon.py --config __DIR__/config.json
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

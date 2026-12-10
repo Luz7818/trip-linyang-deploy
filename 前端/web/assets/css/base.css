@@ -1,0 +1,133 @@
+/* 基础重置 + 排版 + 可访问性基线 */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  font-size: 14px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  line-height: var(--lh-normal);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  text-wrap: pretty;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  color: var(--text);
+}
+h1 { font-size: var(--fs-20); }
+h2 { font-size: var(--fs-16); }
+h3 { font-size: var(--fs-14); }
+
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+dl, dt, dd { margin: 0; }
+figure { margin: 0; }
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+
+strong, b { font-weight: 600; }
+small { font-size: var(--fs-12); }
+
+code, pre, .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+hr {
+  height: 1px;
+  border: 0;
+  background: var(--separator);
+  margin: var(--sp-4) 0;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* 数字统一等宽，避免表格列跳动 */
+td, .metric__value, .score__value, .relbar__head strong, .stepper__state {
+  font-variant-numeric: tabular-nums;
+}
+
+/* hidden 属性必须压过组件自己的 display 规则（.btn / .icon-btn 等都显式设了 display） */
+[hidden] { display: none !important; }
+
+/* ---- 焦点可见：统一用双环阴影，不绘制描边 ----
+   浏览器基线是 Chromium 80+，而 :focus-visible 要 86+ 才支持，所以统一用 :focus。 */
+:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.input:focus,
+.select:focus,
+.textarea:focus { box-shadow: var(--focus-ring-input); }
+
+/* ---- 屏幕阅读器专用 ---- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- 跳转到主内容 ---- */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--primary);
+  color: #FFFFFF;
+  border-radius: 0 0 var(--radius-control) 0;
+}
+.skip-link:focus { left: 0; }
+
+/* ---- 滚动条（Windows 上默认滚动条较宽，收窄一点） ---- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #C7CFD7;
+  border: 2px solid var(--canvas);
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-thumb:hover { background: #AAB4BE; }
+
+::selection { background: var(--primary-soft); color: var(--text); }
+
+/*
+ * 跨文档视图过渡（换页防闪烁）：
+ * 多页应用换页时浏览器可能先提交一帧空白（慢机器上表现为整屏白闪），
+ * 本规则的浏览器会保持旧页快照并交叉淡化到新页，彻底避免白帧与内容空缺拍。
+ * 不支持的浏览器直接忽略本段，行为与原来一致；reduced-motion 下降级为瞬时切换。
+ */
+@view-transition { navigation: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+}

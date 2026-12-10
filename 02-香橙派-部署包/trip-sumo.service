@@ -1,0 +1,15 @@
+[Unit]
+Description=TRIP ToT candidates to multi-scenario TraCI/SUMO validator
+After=network-online.target trip-detect.service
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__DIR__/桩号决策链路
+Environment=PYTHONUNBUFFERED=1
+ExecStart=__PYTHON__ __DIR__/桩号决策链路/decision_watcher.py --output-dir __DIR__/yolo_output
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

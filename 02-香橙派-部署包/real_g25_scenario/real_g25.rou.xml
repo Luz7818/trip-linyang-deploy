@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes>
+    <vType id="passenger" vClass="passenger" accel="2.6" decel="4.5" sigma="0.5"
+           length="5.0" minGap="2.5" maxSpeed="33.33" color="0,120,255"/>
+    <route id="to_nanjing" edges="187874587 187874602 187874644 187874611 187874658 187874622 187874664 1331644219 187874640 187874660 96850685 187874610 187874655 187874627 187874635 598939650 598939651"/>
+    <route id="to_hangzhou" edges="187874634 598939648 598939649 187874626 187874654 187874596 187874650 51998124 187874633 1331644220 187874668 187874605 187874657 187874616 187874646 187874608 187874583"/>
+    <flow id="flow_to_nanjing" type="passenger" route="to_nanjing" begin="0" end="3600"
+          period="3" departLane="best" departSpeed="max"/>
+    <flow id="flow_to_hangzhou" type="passenger" route="to_hangzhou" begin="1.5" end="3600"
+          period="3" departLane="best" departSpeed="max"/>
+</routes>

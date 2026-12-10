@@ -1,0 +1,186 @@
+Task 2 fix round 1 review package (no git; fix baseline vs current)
+
+
+===== web/js/pages/shared.js =====
+--- .superpowers/sdd/2026-12-10-sidebar-collapsible/task-2-fix-baseline/web/js/pages/shared.js	2026-12-10 00:53:37.699031800 +0800
++++ 前端/web/js/pages/shared.js	2026-12-10 00:58:14.896830300 +0800
+@@ -113,6 +113,18 @@
+       ui.icon('sidebar', 16) + '<span class="app-sidebar__toggle-text">收起导航</span></button>';
+   }
+ 
++  /*
++   * 重绘后的徽标重放：renderNav 会把 #app-nav 整个换掉，新节点默认带 hidden，
++   * hash 切换后计数与 aria 会退回「无数字」。这里只用已缓存的 lastStatus 重放一次，
++   * 不发任何新请求（真正的刷新仍由 pollStatus 的 30 秒轮询负责）。
++   */
++  function replayNavCount() {
++    if (!lastStatus) { return; }
++    var ev = lastStatus.events || {};
++    var total = Number(ev.total || 0);
++    setNavCount('events', total > 0 ? unhandledCount(ev) : 0);
++  }
++
+   function renderNav(activeKey) {
+     var host = document.getElementById('app-nav');
+     if (!host) { return; }
+@@ -120,6 +132,7 @@
+     for (var g = 0; g < NAV_GROUPS.length; g++) { html += navGroupHtml(NAV_GROUPS[g], activeKey); }
+     host.innerHTML = html + sidebarToggleHtml();
+     syncSidebarUi();
++    replayNavCount();
+   }
+ 
+   /* 触发器与顶栏触发器的无障碍状态必须与 html class 同源 */
+
+===== web/assets/css/layout.css =====
+--- .superpowers/sdd/2026-12-10-sidebar-collapsible/task-2-fix-baseline/web/assets/css/layout.css	2026-12-10 00:53:37.734712000 +0800
++++ 前端/web/assets/css/layout.css	2026-12-10 00:58:32.760918900 +0800
+@@ -152,14 +152,17 @@
+ }
+ .is-page-leaving .app-main { opacity: 0; transform: translateY(4px); pointer-events: none; }
+ 
+-/* 收起态：侧栏与主区宽度同步收窄（宽度动效由后续任务接入，本任务不做过渡） */
+-html.is-sidebar-collapsed .app-sidebar {
+-  flex-basis: var(--sidebar-w-collapsed);
+-  width: var(--sidebar-w-collapsed);
+-}
+-html.is-sidebar-collapsed .app-main {
+-  flex-basis: calc(100% - var(--sidebar-w-collapsed));
+-  width: calc(100% - var(--sidebar-w-collapsed));
++/* 收起态：侧栏与主区宽度同步收窄（宽度动效由后续任务接入，本任务不做过渡）。
++   只在 >640px 生效：≤640px 暂留横向导航条，不能被 68px rail 规则覆盖。 */
++@media (min-width: 641px) {
++  html.is-sidebar-collapsed .app-sidebar {
++    flex-basis: var(--sidebar-w-collapsed);
++    width: var(--sidebar-w-collapsed);
++  }
++  html.is-sidebar-collapsed .app-main {
++    flex-basis: calc(100% - var(--sidebar-w-collapsed));
++    width: calc(100% - var(--sidebar-w-collapsed));
++  }
+ }
+ 
+ .page {
+
+===== tools/verify-ui.js =====
+--- .superpowers/sdd/2026-12-10-sidebar-collapsible/task-2-fix-baseline/tools/verify-ui.js	2026-12-10 00:53:37.769599200 +0800
++++ 前端/tools/verify-ui.js	2026-12-10 00:56:05.041583900 +0800
+@@ -61,23 +61,53 @@
+   var out = {
+     docW: de.clientWidth,
+     scrollW: Math.max(de.scrollWidth, document.body.scrollWidth),
+-    overflowX: Math.max(de.scrollWidth, document.body.scrollWidth) - de.clientWidth
++    overflowX: Math.max(de.scrollWidth, document.body.scrollWidth) - de.clientWidth,
++    scrollY: Math.round(window.pageYOffset || de.scrollTop || 0)
+   };
+   var sb = document.querySelector('.app-sidebar');
+   if (sb) {
+     var r = sb.getBoundingClientRect();
+     out.sidebarTop = Math.round(r.top);
+     out.sidebarLeft = Math.round(r.left);
++    out.sidebarW = Math.round(r.width);
++    out.sidebarRight = Math.round(r.right);
+     out.sidebarVisible = r.width > 0 && r.height > 0;
+     out.sidebarMode = getComputedStyle(sb).position;
+   }
+   var tb = document.querySelector('.app-topbar');
+   if (tb) { out.topbarH = Math.round(tb.getBoundingClientRect().height); }
+   var main = document.querySelector('.app-main');
+-  if (main) { out.mainLeft = Math.round(main.getBoundingClientRect().left); }
++  if (main) {
++    var mr = main.getBoundingClientRect();
++    out.mainLeft = Math.round(mr.left);
++    out.mainW = Math.round(mr.width);
++  }
+   return out;
+ `;
+ 
++/* 侧栏 rail 实测：默认态宽度、主区宽度是否与侧栏同步、触发器 aria */
++const RAIL_GEO = `
++  var s = document.querySelector('#app-nav');
++  var m = document.querySelector('#main');
++  if (!s || !m) { return { exists: false }; }
++  var r = s.getBoundingClientRect();
++  var mr = m.getBoundingClientRect();
++  var t = s.querySelector('[data-sidebar-toggle]');
++  return {
++    exists: true,
++    collapsed: document.documentElement.classList.contains('is-sidebar-collapsed'),
++    overlay: document.documentElement.classList.contains('is-sidebar-overlay'),
++    sidebarW: Math.round(r.width),
++    sidebarRight: Math.round(r.right),
++    mainW: Math.round(mr.width),
++    mainLeft: Math.round(mr.left),
++    docW: document.documentElement.clientWidth,
++    toggle: !!t,
++    expanded: t ? t.getAttribute('aria-expanded') : null,
++    label: t ? t.getAttribute('aria-label') : null
++  };
++`;
++
+ const CARD_GEO = `
+   var cards = document.querySelectorAll('.pipeline-card');
+   var bad = [];
+@@ -298,6 +328,18 @@
+       const g0 = await p.eval(GEO);
+       check(vp.name + ' 总览无页面级横向溢出', g0.overflowX <= 1, '溢出 ' + g0.overflowX + 'px（文档 ' + g0.scrollW + ' / 视口 ' + g0.docW + '）');
+ 
++      if (vp.name === '1000x800' || vp.name === '768x900') {
++        const railDefault = await p.eval(RAIL_GEO);
++        check(vp.name + ' 默认收起为 68px rail 且触发器 aria-expanded=false',
++          railDefault.exists && railDefault.collapsed && !railDefault.overlay && railDefault.toggle &&
++          railDefault.expanded === 'false' && railDefault.sidebarW === 68,
++          JSON.stringify(railDefault));
++        check(vp.name + ' 主内容左缘与宽度和侧栏实际宽度同步',
++          railDefault.exists && Math.abs(railDefault.mainLeft - railDefault.sidebarRight) <= 2 &&
++          Math.abs(railDefault.mainW + railDefault.sidebarW - railDefault.docW) <= 2,
++          JSON.stringify(railDefault));
++      }
++
+       const cards = await p.eval(CARD_GEO);
+       check(vp.name + ' 六阶段卡片 6 张', cards.count === 6, '实际 ' + cards.count);
+       check(vp.name + ' 卡片内文字不超出卡片、提示块不与内容相交', cards.bad.length === 0, cards.bad.slice(0, 3).join(' | '));
+@@ -349,12 +391,20 @@
+       await p.eval('window.scrollTo(0, 600);');
+       await sleep(200);
+       const g1 = await p.eval(GEO);
+-      if (vp.w > 1000) {
++      if (vp.w > 640) {
+         check(vp.name + ' 滚动后侧栏仍固定在顶栏下方',
+           Math.abs(g1.sidebarTop - g0.sidebarTop) <= 2 && g1.sidebarMode === 'sticky',
+           '滚动前 top=' + g0.sidebarTop + ' 滚动后 top=' + g1.sidebarTop + ' position=' + g1.sidebarMode);
+-        check(vp.name + ' 侧栏不盖住主内容', g1.mainLeft >= g1.sidebarLeft + 100,
+-          'sidebar.left=' + g1.sidebarLeft + ' main.left=' + g1.mainLeft);
++        check(vp.name + ' 侧栏不盖住主内容',
++          Math.abs(g1.mainLeft - (g1.sidebarLeft + g1.sidebarW)) <= 2,
++          'sidebar.left=' + g1.sidebarLeft + ' sidebar.w=' + g1.sidebarW + ' main.left=' + g1.mainLeft);
++        if (vp.name === '1000x800' || vp.name === '768x900') {
++          check(vp.name + ' 实际滚动后 68px rail 仍 sticky 且位置不变',
++            g1.scrollY > 0 && g1.sidebarMode === 'sticky' && g1.sidebarW === 68 &&
++            Math.abs(g1.sidebarTop - g0.sidebarTop) <= 2,
++            'scrollY=' + g1.scrollY + ' position=' + g1.sidebarMode + ' sidebar.w=' + g1.sidebarW +
++            ' top ' + g0.sidebarTop + '→' + g1.sidebarTop);
++        }
+       } else {
+         check(vp.name + ' 窄屏导航条可见且不溢出整页',
+           g1.sidebarVisible === true && g1.overflowX <= 1,
+@@ -448,8 +498,19 @@
+     section('侧栏同页 hash 与跨页过渡');
+     const hv = await open(cdp, 'events.html', '#recognition', { w: 1440, h: 900 });
+     await hv.waitFor('document.querySelector("#page-recognition:not([hidden])")', 20000);
++    /* 切换前先确认徽标已由轮询填好，否则「切换后仍为 5」会被误判成通过 */
++    await hv.waitFor('document.querySelector("[data-nav-count=events]:not([hidden])").textContent === "5"', 20000);
+     await hv.click('.nav-item[data-nav-key="analysis"]');
+     await hv.waitFor('location.hash === "#analysis" && document.querySelector("#page-analysis:not([hidden])")', 10000);
++    /* renderNav 会重绘 #app-nav：徽标与 aria 不得退回 hidden（不得等下一次轮询） */
++    const hashCount = await hv.eval(
++      'var c=document.querySelector("[data-nav-count=events]"),link=c?c.closest(".nav-item"):null;' +
++      'return {text:c?c.textContent:null,hidden:c?c.hasAttribute("hidden"):true,' +
++      'display:c?getComputedStyle(c).display:"none",width:c?Math.round(c.getBoundingClientRect().width):0,' +
++      'label:link?link.getAttribute("aria-label"):null};');
++    check('events.html hash 切换后事件中心数字仍为 5 且可见',
++      hashCount.text === '5' && hashCount.hidden === false && hashCount.display !== 'none' &&
++      hashCount.width > 0 && /事件中心/.test(hashCount.label || ''), JSON.stringify(hashCount));
+     await sleep(220);
+     const hashState = await hv.eval(
+       'var m=document.getElementById("main"),cs=getComputedStyle(m);' +

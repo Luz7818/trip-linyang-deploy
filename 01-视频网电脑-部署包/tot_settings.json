@@ -1,0 +1,7 @@
+{
+  "pipeline_mode": "congestion",
+  "vision_and_decision_model": "qwen3.5:4b-q4_K_M",
+  "independent_vl_verification": false,
+  "three_frame_interval_seconds": 1,
+  "event_quiet_minutes": 30
+}

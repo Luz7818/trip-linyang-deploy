@@ -1,0 +1,25 @@
+﻿# ==================================================
+# TRIP 截图↔香橙派 同步脚本（每1分钟调用）
+# 已按实际环境预填，无需修改：
+#   会话: root@192.168.1.100（WinSCP 里保存的 openEuler 连接）
+#
+# ① 三台球机每5秒各拍1帧，放入方向通道目录并同步到香橙派：
+#    D:\TRIP\screenshot_inbox\桩号_球机所在侧_监控方向
+#      → /home/HwHiAiUser/deploy/screenshot\桩号_球机所在侧_监控方向
+#    每个截图区域必须直接保存到已登记的方向通道目录，根目录不作为有效球机输入。
+# ② YOLO车辆标注图和交通状态JSON拉回: /home/HwHiAiUser/deploy/yolo_output → D:\TRIP\yolo_output
+# ③ 工作电脑生成 *_ToT候选.json / *_ToT修订.json，并同步回香橙派。
+# ④ 香橙派生成 *_ToT验证.json / *_ToT最终.json / *_最终决策.json，拉回工作电脑。
+#    同步不带 -delete；过期原图由两端清理任务分别删除。
+# ==================================================
+
+open root@192.168.1.100
+option batch abort
+option confirm off
+synchronize remote "D:\TRIP\screenshot_inbox" "/home/HwHiAiUser/deploy/screenshot"
+ls "/home/HwHiAiUser/deploy/screenshot"
+synchronize local "D:\TRIP\yolo_output" "/home/HwHiAiUser/deploy/yolo_output"
+# __TOT_UPLOAD_COMMANDS__
+# sync_once.ps1 会在每次运行时把本机实际枚举到的候选/修订文件展开成逐文件 put，
+# 并紧跟远端 stat 校验；不要在这里恢复递归通配符上传。
+exit

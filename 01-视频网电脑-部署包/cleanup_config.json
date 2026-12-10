@@ -1,0 +1,10 @@
+{
+  "roots": [
+    {"path": "D:\\TRIP\\screenshot_inbox", "keep_hours": 0.5, "max_images_per_folder": 500, "max_images": 2000},
+    {"path": "D:\\TRIP\\screenshot", "keep_hours": 0.5, "max_images_per_folder": 500, "max_images": 2000},
+    {"path": "D:\\TRIP\\output_inbox", "keep_hours": 168, "max_images_per_folder": 500, "max_images": 2000},
+    {"path": "D:\\TRIP\\output", "keep_hours": 168, "max_images_per_folder": 500, "max_images": 2000},
+    {"path": "D:\\TRIP\\yolo_output", "keep_hours": 168, "max_images_per_folder": 500, "max_images": 2000},
+    {"path": "D:\\TRIP\\camera_review", "keep_hours": 168, "max_images_per_folder": 500, "max_images": 1000}
+  ]
+}

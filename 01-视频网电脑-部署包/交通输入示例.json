@@ -1,0 +1,24 @@
+{
+  "interface_version": "traffic-input-v1",
+  "source": "realtime",
+  "timestamp": "2026-10-16T10:30:00+08:00",
+  "flow_veh_per_hour_per_direction": 1650,
+  "lane_metrics": [
+    {
+      "lane_id": "187874635_0",
+      "flow_veh_per_hour": 820,
+      "mean_speed_mps": 18.4,
+      "occupancy_percent": 31.2,
+      "density_veh_per_km": 43.0,
+      "halting_vehicles": 8
+    },
+    {
+      "lane_id": "187874635_1",
+      "flow_veh_per_hour": 830,
+      "mean_speed_mps": 17.9,
+      "occupancy_percent": 33.1,
+      "density_veh_per_km": 45.0,
+      "halting_vehicles": 9
+    }
+  ]
+}

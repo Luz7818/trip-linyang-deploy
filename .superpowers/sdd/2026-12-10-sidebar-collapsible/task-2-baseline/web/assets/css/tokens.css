@@ -1,0 +1,114 @@
+/*
+ * 设计令牌（唯一一处定义颜色 / 间距 / 圆角 / 阴影 / 字号）。
+ * 视觉方向：浅色政务工作台 —— 主色 #1E6EE6，卡片 + 圆角，平面品牌色主按钮。
+ * 浏览器基线 Chromium 80+：不使用 inset / flex gap / aspect-ratio / :is() / :where()。
+ */
+:root {
+  /* ---- 画布与表面：相邻层感知明度差约 1.4 ---- */
+  --surface-1: #F1F3F6;
+  --surface-2: #F5F7F9;
+  --surface-3: #FAFBFC;
+  --surface-4: #FFFFFF;
+  --canvas: var(--surface-1);
+  --surface: var(--surface-4);
+  --surface-sunken: var(--surface-2);
+  --surface-hover: var(--surface-3);
+  --overlay: rgba(16, 24, 32, 0.45);
+
+  /* ---- 文字 ---- */
+  --text: #182635;
+  --text-secondary: #4B5E70;
+  --text-tertiary: #5F6F80;
+  --text-on-accent: #FFFFFF;
+
+  /* ---- 主色 ---- */
+  --primary: #1E6EE6;
+  --primary-hover: #1759C4;
+  --primary-active: #1247A0;
+  /* 侧栏选中项等「主色文字 + 浅蓝底」的场景统一使用更深的蓝，保证文字对比度。 */
+  --primary-text: #1759C4;
+  --primary-soft: #EAF2FD;
+  --primary-border: transparent;
+
+  /* ---- 语义色（对比度均 ≥ 4.5:1，正文可直接使用） ---- */
+  --ok: #127A3D;
+  --ok-soft: #E7F6EC;
+  --ok-border: transparent;
+  --warn: #9A5B00;
+  --warn-soft: #FFF4E0;
+  --warn-border: transparent;
+  --danger: #B3261E;
+  --danger-soft: #FDECEA;
+  --danger-border: transparent;
+  --info: #17559E;
+  --info-soft: #E9F2FC;
+  --info-border: transparent;
+  --neutral: #546371;
+  --neutral-soft: #EEF1F4;
+  --neutral-border: transparent;
+  --accent: #1E6EE6;
+  --accent-soft: #EAF2FD;
+
+  /* ---- 分隔线与边框 ---- */
+  --separator: transparent;
+  --border: transparent;
+  --border-strong: transparent;
+  /* 功能标记不是容器线框：进度、刻度、分隔符与状态提示单独保持可识别。 */
+  --marker: #C9D1DA;
+  --accent-marker: #B9D3FA;
+
+  /* ---- 间距（4 / 8 / 12 / 16 / 24 / 32） ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  /* ---- 圆角 ---- */
+  --radius-control: 6px;
+  --radius-panel: 12px;
+  --radius-pill: 999px;
+
+  /* ---- 阴影（只给浮层用，页面内容不加阴影） ---- */
+  --shadow-overlay: 0 16px 40px rgba(16, 24, 32, 0.18), 0 2px 8px rgba(16, 24, 32, 0.08);
+  --shadow-pop: 0 6px 16px rgba(28, 62, 94, 0.08);
+  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px rgba(23, 89, 196, 0.36);
+  --focus-ring-input: 0 0 0 2px #FFFFFF, 0 0 0 5px rgba(18, 71, 160, 0.6);
+
+  /* ---- 字号 ---- */
+  --fs-11: 12px;
+  --fs-12: 13px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-20: 22px;
+  --fs-24: 24px;
+  --fs-compact: 12px;
+
+  --lh-tight: 1.3;
+  --lh-normal: 1.55;
+  --lh-loose: 1.75;
+
+  /* ---- 尺寸 ---- */
+  --row-h: 40px;
+  --control-h: 32px;
+  --topbar-h: 56px;
+  --sidebar-w: 216px;
+  --content-max: 1440px;
+
+  /* ---- 字体（只用系统字体，不外链） ---- */
+  --font-sans: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
+               "Source Han Sans SC", "Noto Sans CJK SC", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* ---- 动效 ---- */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-normal: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-normal: 0ms; }
+}

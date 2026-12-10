@@ -1,0 +1,42 @@
+{
+  "weights": "/home/HwHiAiUser/deploy/yolo11n.pt",
+  "inboxes": [
+    "/home/HwHiAiUser/deploy/screenshot"
+  ],
+  "outbox": "/home/HwHiAiUser/deploy/yolo_output",
+  "state_file": "/home/HwHiAiUser/deploy/traffic_state.json",
+  "conf": 0.25,
+  "iou": 0.45,
+  "imgsz": 640,
+  "device": "cpu",
+  "classes": ["car", "motorcycle", "bus", "truck"],
+  "triplet_size": 3,
+  "burst_gap_sec": 6.0,
+  "interval_sec": 10,
+  "min_age_sec": 2,
+  "stationary_displacement": 0.018,
+  "medium_count": 8,
+  "heavy_count": 16,
+  "medium_occupancy": 0.08,
+  "heavy_occupancy": 0.16,
+  "medium_stationary_ratio": 0.45,
+  "heavy_stationary_ratio": 0.65,
+  "detection_scope": "vehicle_congestion",
+  "require_registered_camera": true,
+  "cameras": {
+    "K2104+150_杭州侧_南京方向": {"camera_id": "G25-K2104+150-NJ", "stake": "K2104+150", "road": "G25长深高速", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    "K2104+890_南京侧_杭州方向": {"camera_id": "G25-K2104+890-HZ", "stake": "K2104+890", "road": "G25长深高速", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    "K2105+628_杭州侧_南京方向": {"camera_id": "G25-K2105+628-NJ", "stake": "K2105+628", "road": "G25长深高速", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    "K2105+735_杭州侧_南京方向": {"camera_id": "G25-K2105+735-NJ", "stake": "K2105+735", "road": "G25长深高速", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    "K2106+250_杭州侧_南京方向": {"camera_id": "G25-K2106+250-NJ", "stake": "K2106+250", "road": "G25长深高速", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    "K2106+580_南京侧_杭州方向": {"camera_id": "G25-K2106+580-HZ", "stake": "K2106+580", "road": "G25长深高速", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    "K2107+000_杭州侧_南京方向": {"camera_id": "G25-K2107+000-NJ", "stake": "K2107+000", "road": "G25长深高速", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    "K2107+250_南京侧_杭州方向": {"camera_id": "G25-K2107+250-HZ", "stake": "K2107+250", "road": "G25长深高速", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    "K2107+620_杭州侧_南京方向": {"camera_id": "G25-K2107+620-NJ", "stake": "K2107+620", "road": "G25长深高速", "carriageway": "杭州侧", "travel_direction": "南京方向"},
+    "K2108+000_南京侧_杭州方向": {"camera_id": "G25-K2108+000-HZ", "stake": "K2108+000", "road": "G25长深高速", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    "K2108+410_南京侧_杭州方向": {"camera_id": "G25-K2108+410-HZ", "stake": "K2108+410", "road": "G25长深高速", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    "K2108+895_南京侧_杭州方向": {"camera_id": "G25-K2108+895-HZ", "stake": "K2108+895", "road": "G25长深高速", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    "K2109+380_南京侧_杭州方向": {"camera_id": "G25-K2109+380-HZ", "stake": "K2109+380", "road": "G25长深高速", "carriageway": "南京侧", "travel_direction": "杭州方向"},
+    "K2109+800_南京侧_杭州方向": {"camera_id": "G25-K2109+800-HZ", "stake": "K2109+800", "road": "G25长深高速", "carriageway": "南京侧", "travel_direction": "杭州方向"}
+  }
+}

@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<additional>
+    <poi id="G25-K2104+150-NJ" type="camera|K2104+150|杭州侧|南京方向" color="255,140,0" layer="105" x="5527.47" y="2933.51" width="14" height="14" />
+    <poi id="G25-K2104+890-HZ" type="camera|K2104+890|南京侧|杭州方向" color="255,140,0" layer="105" x="5506.53" y="2929.2" width="14" height="14" />
+    <poi id="G25-K2105+628-NJ" type="camera|K2105+628|杭州侧|南京方向" color="255,140,0" layer="105" x="4274.06" y="3714.37" width="14" height="14" />
+    <poi id="G25-K2105+735-NJ" type="camera|K2105+735|杭州侧|南京方向" color="255,140,0" layer="105" x="4186.73" y="3776.2" width="14" height="14" />
+    <poi id="G25-K2106+250-NJ" type="camera|K2106+250|杭州侧|南京方向" color="255,140,0" layer="105" x="3764.27" y="4070.72" width="14" height="14" />
+    <poi id="G25-K2106+580-HZ" type="camera|K2106+580|南京侧|杭州方向" color="255,140,0" layer="105" x="4080.52" y="3834.33" width="14" height="14" />
+    <poi id="G25-K2107+000-NJ" type="camera|K2107+000|杭州侧|南京方向" color="255,140,0" layer="105" x="3149.44" y="4501.03" width="14" height="14" />
+    <poi id="G25-K2107+250-HZ" type="camera|K2107+250|南京侧|杭州方向" color="255,140,0" layer="105" x="3530.66" y="4217.53" width="14" height="14" />
+    <poi id="G25-K2107+620-NJ" type="camera|K2107+620|杭州侧|南京方向" color="255,140,0" layer="105" x="2651.64" y="4870.33" width="14" height="14" />
+    <poi id="G25-K2108+000-HZ" type="camera|K2108+000|南京侧|杭州方向" color="255,140,0" layer="105" x="2915.98" y="4647.96" width="14" height="14" />
+    <poi id="G25-K2108+410-HZ" type="camera|K2108+410|南京侧|杭州方向" color="255,140,0" layer="105" x="2592.49" y="4899.8" width="14" height="14" />
+    <poi id="G25-K2108+895-HZ" type="camera|K2108+895|南京侧|杭州方向" color="255,140,0" layer="105" x="2225.71" y="5216.92" width="14" height="14" />
+    <poi id="G25-K2109+380-HZ" type="camera|K2109+380|南京侧|杭州方向" color="255,140,0" layer="105" x="1878.9" y="5555.76" width="14" height="14" />
+    <poi id="G25-K2109+800-HZ" type="camera|K2109+800|南京侧|杭州方向" color="255,140,0" layer="105" x="1596.76" y="5866.81" width="14" height="14" />
+</additional>

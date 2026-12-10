@@ -1,0 +1,8 @@
+[Unit]
+Description=TRIP bounded image and result storage cleanup
+
+[Service]
+Type=oneshot
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__PYTHON__ __DIR__/cleanup_storage.py --root __DIR__

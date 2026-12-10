@@ -1,0 +1,6 @@
+# 加载/推理COCO车辆权重yolo11n.pt；会自动带上torch、opencv、numpy等依赖
+ultralytics==8.4.98
+
+# ToT/SUMO TraCI validation runtime
+traci
+sumolib
