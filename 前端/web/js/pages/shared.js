@@ -98,7 +98,7 @@
       var badgeKey = n.badge || n.count;
       h += '<' + tag + ' class="nav-item' + (active ? ' is-active' : '') + (disabled ? ' is-disabled' : '') + '"' +
         attrs + (active ? ' aria-current="page"' : '') +
-        ' aria-label="' + esc(n.label) + '" title="' + esc(n.label) + '" data-nav-key="' + esc(n.key) + '">' +
+        ' aria-label="' + esc(n.label) + '" data-tooltip="' + esc(n.label) + '" data-nav-key="' + esc(n.key) + '">' +
         ui.icon(n.icon, 16, 'nav-item__icon') +
         '<span class="nav-item__text" style="--nav-index:' + index + '">' + esc(n.label) + '</span>' +
         (badgeKey ? '<span class="nav-item__count" data-nav-count="' + esc(badgeKey) + '" hidden></span>' : '') +
@@ -153,14 +153,14 @@
     if (toggle) {
       toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
       toggle.setAttribute('aria-label', state.mode === 'overlay' ? '关闭导航' : (state.collapsed ? '展开导航' : '收起导航'));
-      toggle.setAttribute('title', toggle.getAttribute('aria-label'));
+      toggle.setAttribute('data-tooltip', toggle.getAttribute('aria-label')); toggle.removeAttribute('title');
       var text = toggle.querySelector('.app-sidebar__toggle-text');
       if (text) { text.textContent = toggle.getAttribute('aria-label'); }
     }
     if (top) {
       top.setAttribute('aria-expanded', state.drawerOpen ? 'true' : 'false');
       top.setAttribute('aria-label', state.drawerOpen ? '关闭导航' : '打开导航');
-      top.setAttribute('title', top.getAttribute('aria-label'));
+      top.setAttribute('data-tooltip', top.getAttribute('aria-label')); top.removeAttribute('title');
     }
   }
 
@@ -174,7 +174,7 @@
       /* 收起态只剩图标：数字必须进 aria-label，否则读屏与视觉不一致 */
       var link = node.closest('.nav-item');
       if (link) {
-        var base = link.getAttribute('title') || link.getAttribute('aria-label') || '';
+        var base = link.getAttribute('data-tooltip') || link.getAttribute('title') || link.getAttribute('aria-label') || '';
         link.setAttribute('aria-label', show ? base + '，' + value + ' 项待处置' : base);
       }
     }
@@ -243,7 +243,7 @@
       button.setAttribute('aria-expanded', 'false');
       button.setAttribute('aria-label', '打开导航');
       /* title 与 aria-label 同源：图标按钮没有可见文字，悬停提示必须补上 */
-      button.setAttribute('title', '打开导航');
+      button.setAttribute('data-tooltip', '打开导航');
       button.innerHTML = ui.icon('sidebar', 16);
       topbar.insertBefore(button, topbar.firstChild);
     }
@@ -490,7 +490,10 @@
       setNavCount('events', total > 0 ? unhandled : 0);
     }
     if (meta && data) {
-      meta.textContent = '数据时间 ' + (data.serverTime || F.DASH) + ' · 值班 ' + operator();
+      var stime = data.serverTime || F.DASH;
+      var shortTime = (stime && stime.indexOf(' ') > 0) ? stime.split(' ')[1] : stime;
+      meta.textContent = shortTime + ' · ' + operator();
+      meta.setAttribute('title', '数据时间 ' + stime + ' · 值班 ' + operator());
     }
   }
 
@@ -518,10 +521,50 @@
    * 不限于 <a> 点击：表格行、流水线卡片等用 window.location.href 跳转的入口
    * 同样源于一次点击，统一打标。新页只认 3 秒内的标记，陈旧标记不影响直接进入。
    */
+  /* 顶部路由切换进度条：跨页点击、hash 切换与手动刷新均给出流畅反馈 */
+  var progressNode = null;
+  var progressTimer = null;
+  function ensureProgressBar() {
+    if (progressNode && progressNode.parentNode) { return progressNode; }
+    progressNode = document.getElementById('trip-route-progress');
+    if (!progressNode) {
+      progressNode = document.createElement('div');
+      progressNode.id = 'trip-route-progress';
+      progressNode.className = 'route-progress';
+      progressNode.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(progressNode);
+    }
+    return progressNode;
+  }
+  function startRouteProgress() {
+    var bar = ensureProgressBar();
+    if (progressTimer) { clearTimeout(progressTimer); progressTimer = null; }
+    bar.classList.remove('is-done');
+    bar.classList.remove('is-active');
+    void bar.offsetWidth;
+    bar.classList.add('is-active');
+  }
+  function finishRouteProgress() {
+    var bar = ensureProgressBar();
+    bar.classList.remove('is-active');
+    bar.classList.add('is-done');
+    progressTimer = setTimeout(function () {
+      bar.classList.remove('is-done');
+      progressTimer = null;
+    }, 360);
+  }
+
   function bindNavIntent() {
     var vtOk = !!(window.CSS && window.CSS.supports && window.CSS.supports('view-transition-name: none'));
     document.addEventListener('click', function (ev) {
       if (ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) { return; }
+      var link = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (link) {
+        var href = link.getAttribute('href') || '';
+        if (href && href.charAt(0) !== '#' && href.indexOf('javascript:') !== 0) {
+          startRouteProgress();
+        }
+      }
       try {
         window.sessionStorage.setItem('trip.nav.via', vtOk ? 'vt' : 'anim');
         window.sessionStorage.setItem('trip.nav.via.at', String(Date.now()));
@@ -545,6 +588,173 @@
     return via === 'vt' ? 'vt' : 'anim';
   }
 
+  /* ================= 全局美化悬浮提示（替代原生黑框 title） ================= */
+  var tooltipEl = null;
+  var tooltipTextEl = null;
+  var tooltipTarget = null;
+  var tooltipBound = false;
+  var tooltipShowTimer = null;
+
+  function ensureTooltipEl() {
+    if (tooltipEl) { return tooltipEl; }
+    tooltipEl = document.createElement('div');
+    tooltipEl.id = 'trip-tooltip';
+    tooltipEl.className = 'trip-tooltip';
+    tooltipEl.setAttribute('role', 'tooltip');
+    tooltipEl.setAttribute('aria-hidden', 'true');
+    tooltipTextEl = document.createElement('span');
+    tooltipTextEl.className = 'trip-tooltip__text';
+    var arrow = document.createElement('span');
+    arrow.className = 'trip-tooltip__arrow';
+    tooltipEl.appendChild(tooltipTextEl);
+    tooltipEl.appendChild(arrow);
+    document.body.appendChild(tooltipEl);
+    return tooltipEl;
+  }
+
+  function hideTooltip() {
+    if (tooltipShowTimer) { clearTimeout(tooltipShowTimer); tooltipShowTimer = null; }
+    tooltipTarget = null;
+    if (tooltipEl) {
+      tooltipEl.classList.remove('is-visible');
+      tooltipEl.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function shouldSuppressSidebarTip(el) {
+    if (!el || !el.closest) { return false; }
+    var isNav = el.classList.contains('nav-item') || el.classList.contains('app-sidebar__toggle');
+    if (!isNav) { return false; }
+    var html = document.documentElement;
+    var collapsed = html.classList.contains('is-sidebar-collapsed');
+    var overlay = html.classList.contains('is-sidebar-overlay');
+    /* 侧栏展开态文字已完整可见，不弹冗余提示；仅收起为图标轨时在右侧弹出精致胶囊提示 */
+    return !collapsed || overlay;
+  }
+
+  function positionTooltip(el) {
+    var tip = ensureTooltipEl();
+    var rect = el.getBoundingClientRect();
+    if (!rect || (!rect.width && !rect.height)) { hideTooltip(); return; }
+    var vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    var pad = 10;
+    var gapPx = 10;
+
+    var isSidebarItem = el.classList.contains('nav-item') || el.classList.contains('app-sidebar__toggle');
+    var isTopbar = !!(el.closest && el.closest('.app-topbar'));
+    var place = isSidebarItem ? 'right' : (isTopbar ? 'bottom' : 'top');
+
+    tip.setAttribute('data-placement', place);
+    tip.style.left = '-9999px';
+    tip.style.top = '-9999px';
+    tip.classList.add('is-measuring');
+    var tw = tip.offsetWidth;
+    var th = tip.offsetHeight;
+    tip.classList.remove('is-measuring');
+
+    if (place === 'top' && rect.top - th - gapPx < 62) { place = 'bottom'; }
+    if (place === 'bottom' && rect.bottom + th + gapPx > vh - pad) { place = 'top'; }
+    tip.setAttribute('data-placement', place);
+
+    var left = 0;
+    var top = 0;
+    if (place === 'right') {
+      left = rect.right + gapPx;
+      top = rect.top + (rect.height - th) / 2;
+    } else if (place === 'bottom') {
+      left = rect.left + (rect.width - tw) / 2;
+      top = rect.bottom + gapPx;
+    } else {
+      left = rect.left + (rect.width - tw) / 2;
+      top = rect.top - th - gapPx;
+    }
+
+    if (left < pad) { left = pad; }
+    if (left + tw > vw - pad) { left = Math.max(pad, vw - tw - pad); }
+    if (top < pad) { top = pad; }
+    if (top + th > vh - pad) { top = Math.max(pad, vh - th - pad); }
+
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function showTooltipFor(el, immediate) {
+    if (!el) { return; }
+    var rawTitle = el.getAttribute('title');
+    if (rawTitle !== null) {
+      if (rawTitle) { el.setAttribute('data-tooltip', rawTitle); }
+      el.removeAttribute('title');
+    }
+    var text = el.getAttribute('data-tooltip');
+    if (!text || shouldSuppressSidebarTip(el)) { hideTooltip(); return; }
+    tooltipTarget = el;
+    if (tooltipShowTimer) { clearTimeout(tooltipShowTimer); tooltipShowTimer = null; }
+    var render = function () {
+      if (tooltipTarget !== el || !document.body.contains(el)) { return; }
+      ensureTooltipEl();
+      tooltipTextEl.textContent = text;
+      positionTooltip(el);
+      tooltipEl.setAttribute('aria-hidden', 'false');
+      tooltipEl.classList.add('is-visible');
+    };
+    if (immediate) { render(); }
+    else { tooltipShowTimer = setTimeout(render, 90); }
+  }
+
+  function initTooltipSystem() {
+    if (tooltipBound) { return; }
+    tooltipBound = true;
+    document.addEventListener('mouseover', function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest('[title], [data-tooltip]') : null;
+      if (!target) { hideTooltip(); return; }
+      if (target === tooltipTarget) { return; }
+      showTooltipFor(target, false);
+    }, true);
+    document.addEventListener('mouseout', function (ev) {
+      if (!tooltipTarget) { return; }
+      var rel = ev.relatedTarget;
+      if (rel && tooltipTarget.contains && tooltipTarget.contains(rel)) { return; }
+      hideTooltip();
+    }, true);
+    document.addEventListener('focusin', function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest('[title], [data-tooltip]') : null;
+      if (target) { showTooltipFor(target, true); }
+    }, true);
+    document.addEventListener('focusout', hideTooltip, true);
+    document.addEventListener('pointerdown', hideTooltip, true);
+    window.addEventListener('scroll', hideTooltip, true);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { hideTooltip(); }
+    }, true);
+  }
+
+  /* 触感点击波纹（尊重 prefers-reduced-motion，严格 ES5） */
+  var rippleBound = false;
+  function bindTactileRipple() {
+    if (rippleBound) { return; }
+    rippleBound = true;
+    document.addEventListener('pointerdown', function (ev) {
+      if (ev.button && ev.button !== 0) { return; }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+      var el = ev.target && ev.target.closest ? ev.target.closest('.btn, .chip, .view-tab, .stepper__btn') : null;
+      if (!el || el.disabled || el.classList.contains('is-disabled')) { return; }
+      var rect = el.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) { return; }
+      var size = Math.max(rect.width, rect.height) * 1.45;
+      var wave = document.createElement('span');
+      wave.className = 'trip-ripple';
+      wave.style.width = size + 'px';
+      wave.style.height = size + 'px';
+      wave.style.left = (ev.clientX - rect.left - size / 2) + 'px';
+      wave.style.top = (ev.clientY - rect.top - size / 2) + 'px';
+      el.appendChild(wave);
+      setTimeout(function () {
+        if (wave && wave.parentNode) { wave.parentNode.removeChild(wave); }
+      }, 520);
+    }, false);
+  }
+
   function boot(opts) {
     opts = opts || {};
     var pageKey = opts.nav || document.body.getAttribute('data-page') || '';
@@ -555,6 +765,8 @@
     bindSidebarToggle();
     bindSidebarDrawer();
     bindNavIntent();
+    bindTactileRipple();
+    initTooltipSystem();
     renderSource();
     trackSidebarMode();
 
@@ -582,17 +794,43 @@
     if (viaNav !== 'vt' && !TRIP.__bootOverdue) { ui.reveal(document.getElementById('main')); }
     document.documentElement.classList.remove('is-booting');
 
-    /* hash 视图切换时同步导航高亮（file:// 下同样可用，不依赖 history fallback） */
+    /* 首屏完成后收尾进度条，并监听主区异步渲染以自动触发指标递增与卡片轻弹 */
+    finishRouteProgress();
+    var mainEl = document.getElementById('main');
+    if (mainEl && window.MutationObserver && !mainEl.__tripFxObserved) {
+      mainEl.__tripFxObserved = true;
+      var fxRaf = null;
+      var observer = new window.MutationObserver(function () {
+        if (fxRaf) { return; }
+        fxRaf = window.requestAnimationFrame(function () {
+          fxRaf = null;
+          if (ui.countUp) { ui.countUp(mainEl); }
+          if (ui.stagger) { ui.stagger(mainEl); }
+        });
+      });
+      observer.observe(mainEl, { childList: true, subtree: true });
+    }
+
+    /* hash 视图切换时同步导航高亮并播放平滑视图滑入动效 */
     window.addEventListener('hashchange', function () {
+      startRouteProgress();
       renderNav(activeKeyOf(pageKey, window.location.hash || ''));
       if (opts.onHash) { opts.onHash(String(window.location.hash || '').replace(/^#/, '')); }
+      if (mainEl && ui.fadeIn) { ui.fadeIn(mainEl); }
+      setTimeout(finishRouteProgress, 120);
     });
 
     var refresh = document.getElementById('topbar-refresh');
     if (refresh) {
       refresh.addEventListener('click', function () {
         refresh.disabled = true;
-        var done = function () { refresh.disabled = false; };
+        refresh.classList.add('is-spinning');
+        startRouteProgress();
+        var done = function () {
+          refresh.disabled = false;
+          refresh.classList.remove('is-spinning');
+          finishRouteProgress();
+        };
         Promise.all([pollStatus(true), opts.onRefresh ? opts.onRefresh() : null]).then(done, done);
       });
     }

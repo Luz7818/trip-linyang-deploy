@@ -296,13 +296,27 @@
    */
   var EXTENSION_MODULES = ['capture', 'runtime', 'pipeline'];
 
+  function resolveModuleAdapter(api, mName) {
+    var cfg = TRIP.config() || {};
+    var overrides = (cfg.endpoints && cfg.endpoints.moduleOverrides) || {};
+    var modSource = overrides[mName];
+    if (modSource) {
+      var mappedName = modSource === 'live' ? 'http' : modSource;
+      var adapters = TRIP.apiAdapters || {};
+      if (adapters[mappedName]) { return adapters[mappedName]; }
+    }
+    return api.adapter;
+  }
+
   function attachModule(api, mName) {
     var mods = TRIP.apiModules || {};
     var mod = mods[mName];
     if (!mod || !mod.methods) { return false; }
     var target = api.modules[mName] = { _name: mName, _label: mod.label };
+    var modAdapter = resolveModuleAdapter(api, mName);
+    target._adapter = modAdapter ? modAdapter.name : api.adapterName;
     Object.keys(mod.methods).forEach(function (methodName) {
-      target[methodName] = buildMethod(mName, methodName, mod.methods[methodName], api.adapter);
+      target[methodName] = buildMethod(mName, methodName, mod.methods[methodName], modAdapter);
     });
     api[mName] = target;
     return true;
@@ -404,7 +418,38 @@
     TRIP.bus.emit('api:source', { source: name });
     return true;
   }
+  function registerAdapter(name, adapterImpl) {
+    if (!name || !adapterImpl || typeof adapterImpl.call !== 'function') { return false; }
+    TRIP.apiAdapters = TRIP.apiAdapters || {};
+    TRIP.apiAdapters[name] = adapterImpl;
+    return true;
+  }
+
+  function setModuleSource(moduleName, source) {
+    var cfg = TRIP.config() || {};
+    cfg.endpoints = cfg.endpoints || {};
+    cfg.endpoints.moduleOverrides = cfg.endpoints.moduleOverrides || {};
+    if (!source) {
+      delete cfg.endpoints.moduleOverrides[moduleName];
+    } else {
+      cfg.endpoints.moduleOverrides[moduleName] = source;
+    }
+    var ok = attachModule(TRIP.api, moduleName);
+    if (ok && TRIP.bus) {
+      TRIP.bus.emit('api:moduleSource', { module: moduleName, source: source || TRIP.api.adapterName });
+    }
+    return ok;
+  }
+
+  function getSchemas() {
+    return (TRIP.apiMappers && TRIP.apiMappers.SCHEMAS) ? TRIP.apiMappers.SCHEMAS : {};
+  }
+
   TRIP.api.switchSource = switchSource;
+  TRIP.api.registerAdapter = registerAdapter;
+  TRIP.api.setModuleSource = setModuleSource;
+  TRIP.api.getSchemas = getSchemas;
+  TRIP.api.mappers = TRIP.apiMappers || null;
 
   void F;
 })(window.TRIP = window.TRIP || {});

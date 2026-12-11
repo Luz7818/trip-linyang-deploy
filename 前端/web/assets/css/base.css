@@ -1,4 +1,4 @@
-/* 基础重置 + 排版 + 可访问性基线 */
+/* 基础重置 + 排版 + 可访问性基线 + 跨文档平滑页面切换 */
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -6,6 +6,7 @@
 html {
   font-size: 14px;
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -17,7 +18,6 @@ body {
   line-height: var(--lh-normal);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  text-wrap: pretty;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -25,6 +25,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
   line-height: var(--lh-tight);
   color: var(--text);
+  letter-spacing: -0.01em;
 }
 h1 { font-size: var(--fs-20); }
 h2 { font-size: var(--fs-16); }
@@ -38,6 +39,7 @@ figure { margin: 0; }
 a {
   color: var(--primary);
   text-decoration: none;
+  transition: color var(--dur-fast) var(--ease);
 }
 a:hover { text-decoration: underline; }
 
@@ -62,16 +64,15 @@ button, input, select, textarea {
   color: inherit;
 }
 
-/* 数字统一等宽，避免表格列跳动 */
+/* 数字统一等宽，避免表格列与动态计数跳动 */
 td, .metric__value, .score__value, .relbar__head strong, .stepper__state {
   font-variant-numeric: tabular-nums;
 }
 
-/* hidden 属性必须压过组件自己的 display 规则（.btn / .icon-btn 等都显式设了 display） */
+/* hidden 属性必须压过组件自己的 display 规则 */
 [hidden] { display: none !important; }
 
-/* ---- 焦点可见：统一用双环阴影，不绘制描边 ----
-   浏览器基线是 Chromium 80+，而 :focus-visible 要 86+ 才支持，所以统一用 :focus。 */
+/* ---- 焦点可见：统一用双环阴影，兼容 Chromium 80+ ---- */
 :focus {
   outline: none;
   box-shadow: var(--focus-ring);
@@ -106,28 +107,51 @@ td, .metric__value, .score__value, .relbar__head strong, .stepper__state {
 }
 .skip-link:focus { left: 0; }
 
-/* ---- 滚动条（Windows 上默认滚动条较宽，收窄一点） ---- */
-::-webkit-scrollbar { width: 10px; height: 10px; }
+/* ---- 滚动条优化 ---- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: #C7CFD7;
-  border: 2px solid var(--canvas);
+  background: #C4CFDC;
+  border: 2px solid transparent;
+  background-clip: content-box;
   border-radius: var(--radius-pill);
 }
-::-webkit-scrollbar-thumb:hover { background: #AAB4BE; }
+::-webkit-scrollbar-thumb:hover { background: #9EB0C4; border: 2px solid transparent; background-clip: content-box; }
 
-::selection { background: var(--primary-soft); color: var(--text); }
+::selection { background: var(--primary-soft); color: var(--primary-text); }
 
 /*
- * 跨文档视图过渡（换页防闪烁）：
- * 多页应用换页时浏览器可能先提交一帧空白（慢机器上表现为整屏白闪），
- * 本规则的浏览器会保持旧页快照并交叉淡化到新页，彻底避免白帧与内容空缺拍。
- * 不支持的浏览器直接忽略本段，行为与原来一致；reduced-motion 下降级为瞬时切换。
+ * 跨文档视图过渡（平滑换页 + 外壳锁定）：
+ * 顶栏与侧栏保持静止锚定，仅主内容区做柔和交叉淡化与轻微位移滑入，
+ * 彻底消除多页应用换页闪烁，呈现原生 SPA 般的顺滑体感。
  */
 @view-transition { navigation: auto; }
 
+@keyframes trip-vt-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes trip-vt-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+::view-transition-old(app-main) {
+  animation: trip-vt-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(app-main) {
+  animation: trip-vt-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+::view-transition-old(app-topbar),
+::view-transition-new(app-topbar),
+::view-transition-old(app-sidebar),
+::view-transition-new(app-sidebar) {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   ::view-transition-group(*),
-  ::view-transition-old(root),
-  ::view-transition-new(root) { animation: none !important; }
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
 }

@@ -1382,3 +1382,331 @@ html.is-sidebar-transitioning:not(.is-sidebar-collapsed) .nav-item.is-active .na
     transform: none !important;
   }
 }
+
+/* ============================================================================
+ * 视觉重构与高质感交互动效增强层（统一规范、信息直观、流畅自然）
+ * 严格遵循 Chromium 80+ 基线：无 inset / 无 flex gap / 无 aspect-ratio / 无 :focus-visible
+ * ============================================================================ */
+
+/* ---- 1. KPI 指标卡网格间距修复与语义顶条 ---- */
+.metric-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8px;
+}
+.metric-grid > .metric {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 calc(25% - 16px);
+  max-width: calc(25% - 16px);
+  margin: 0 8px 16px;
+  padding: var(--sp-5) var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-fast) var(--ease),
+              box-shadow var(--dur-normal) var(--ease),
+              transform var(--dur-normal) var(--ease);
+}
+.metric-grid--3 > .metric {
+  flex: 0 0 calc(33.3333% - 16px);
+  max-width: calc(33.3333% - 16px);
+}
+.metric-grid--2 > .metric {
+  flex: 0 0 calc(50% - 16px);
+  max-width: calc(50% - 16px);
+}
+.metric::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--border);
+  opacity: 0.7;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-normal) var(--ease);
+}
+.metric--ok::before { background: linear-gradient(90deg, #10753A, #2FA35B); opacity: 1; }
+.metric--warn::before { background: linear-gradient(90deg, #B4690E, #E8A33D); opacity: 1; }
+.metric--danger::before { background: linear-gradient(90deg, #B8251E, #E0524B); opacity: 1; }
+.metric--accent::before { background: linear-gradient(90deg, #1B64DF, #4B8DF8); opacity: 1; }
+.metric:hover {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+.metric__value {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.metric__label {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+@media (max-width: 900px) {
+  .metric-grid > .metric,
+  .metric-grid--3 > .metric {
+    flex: 0 0 calc(50% - 16px);
+    max-width: calc(50% - 16px);
+  }
+}
+@media (max-width: 560px) {
+  .metric-grid > .metric,
+  .metric-grid--3 > .metric,
+  .metric-grid--2 > .metric {
+    flex: 0 0 calc(100% - 16px);
+    max-width: calc(100% - 16px);
+  }
+}
+
+/* ---- 2. 卡片、筛选栏与表格容器层次升级 ---- */
+.card,
+.filter-bar,
+.table-wrap,
+.corridor,
+.cap-card {
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-fast) var(--ease),
+              box-shadow var(--dur-normal) var(--ease),
+              transform var(--dur-normal) var(--ease);
+}
+.card__head {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
+  border-bottom: 1px solid var(--separator);
+}
+.card__foot {
+  border-top: 1px solid var(--separator);
+}
+
+/* 表格徽标禁止竖向拆字，行交互更具反馈感 */
+.table td .badge,
+.table th .badge {
+  white-space: nowrap;
+}
+.table td .badge > span {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.table thead th {
+  background: #F4F7FB;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+.table tbody tr {
+  transition: background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.table tbody tr.is-clickable:hover {
+  background: #F2F7FF;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+/* ---- 3. 按钮与筛选芯片微交互 ---- */
+.btn--primary {
+  background: linear-gradient(180deg, #226CE8 0%, #1759C4 100%);
+  box-shadow: 0 1px 2px rgba(20, 72, 160, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.btn--primary:hover:not(:disabled):not(.is-busy) {
+  background: linear-gradient(180deg, #1E63D6 0%, #144EB0 100%);
+  box-shadow: 0 4px 12px rgba(27, 100, 223, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.btn--ghost {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+.btn--ghost:hover:not(:disabled):not(.is-busy) {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(15, 30, 46, 0.03);
+}
+.chip:hover:not(.is-active) {
+  background: var(--surface-hover);
+  border-color: var(--primary-border);
+  transform: translateY(-1px);
+}
+.chip.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  box-shadow: 0 2px 6px rgba(27, 100, 223, 0.12);
+}
+
+/* ---- 4. 球机卡片与六阶段流水线卡片悬停抬升 ---- */
+.cam-card__inner,
+.pipeline-card {
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-fast) var(--ease),
+              box-shadow var(--dur-normal) var(--ease),
+              transform var(--dur-normal) var(--ease),
+              background var(--dur-fast) var(--ease);
+}
+.cam-card__inner:hover,
+.pipeline-card:hover {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+.pipeline-card:active,
+.cam-card__inner:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* ---- 5. 顶栏刷新图标旋转动效 ---- */
+@keyframes trip-icon-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.app-topbar__refresh.is-spinning svg {
+  animation: trip-icon-spin 0.72s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* ---- 6. 实时运行态脉冲光环（状态呼吸感） ---- */
+@keyframes trip-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(27, 100, 223, 0.42); }
+  70% { box-shadow: 0 0 0 7px rgba(27, 100, 223, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(27, 100, 223, 0); }
+}
+@keyframes trip-pulse-warn {
+  0% { box-shadow: 0 0 0 0 rgba(180, 105, 14, 0.36); }
+  70% { box-shadow: 0 0 0 6px rgba(180, 105, 14, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(180, 105, 14, 0); }
+}
+.lane__node.is-incident .lane__dot {
+  animation: trip-pulse-ring 2.2s ease-out infinite;
+}
+.app-topbar__status .badge--warn {
+  animation: trip-pulse-warn 2.8s ease-out infinite;
+}
+
+/* ---- 7. 进度条 / 得分条 / 限速梯度平滑展开 ---- */
+@keyframes trip-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.meter__fill,
+.relbar__fill,
+.gradient-bar__seg {
+  transform-origin: left center;
+  animation: trip-bar-grow 520ms var(--ease) both;
+}
+
+/* ---- 8. 骨架屏流光扫描 ---- */
+@keyframes trip-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton__line {
+  background: linear-gradient(90deg, #E8EEF5 25%, #F4F7FB 50%, #E8EEF5 75%);
+  background-size: 200% 100%;
+  animation: trip-shimmer 1.4s ease-in-out infinite;
+}
+
+/* ---- 9. Toast 倒计时进度条与弹性滑入 ---- */
+.toast {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--border);
+  box-shadow: var(--shadow-overlay);
+  animation: trip-toast-spring 280ms var(--ease-spring) both;
+}
+.toast__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: var(--primary);
+  opacity: 0.55;
+  transform-origin: left center;
+  animation: trip-toast-countdown var(--toast-life, 4000ms) linear forwards;
+}
+.toast--ok .toast__bar { background: var(--ok); }
+.toast--warn .toast__bar { background: var(--warn); }
+.toast--danger .toast__bar { background: var(--danger); }
+@keyframes trip-toast-spring {
+  from { opacity: 0; transform: translateX(28px) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes trip-toast-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* ---- 10. 弹窗与抽屉更顺滑的微弹性过渡 ---- */
+.modal-backdrop {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.modal {
+  border: 1px solid var(--border);
+  animation: trip-modal-spring 260ms var(--ease) both;
+}
+@keyframes trip-modal-spring {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.drawer {
+  border-left: 1px solid var(--border);
+  transition: transform 300ms var(--ease), visibility 0s linear 300ms;
+}
+.drawer.is-open {
+  transition: transform 300ms var(--ease), visibility 0s linear 0s;
+}
+.drawer-backdrop {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+/* ---- 11. 视图切换与错峰入场编排 ---- */
+@keyframes fx-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fx-view-glide {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fx-in [data-fx],
+.fx-in .page__head,
+.fx-in .page__section {
+  animation: fx-rise 280ms var(--ease) both;
+  animation-delay: var(--fx-delay, 0ms);
+}
+.fx-stagger-item {
+  animation: fx-rise 260ms var(--ease) both;
+  animation-delay: var(--fx-item-delay, 0ms);
+}
+.fx-view-in {
+  animation: fx-view-glide 240ms var(--ease) both;
+}
+
+/* ---- 12. 减弱动效无障碍兜底 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .app-topbar__refresh.is-spinning svg,
+  .lane__node.is-incident .lane__dot,
+  .app-topbar__status .badge--warn,
+  .meter__fill,
+  .relbar__fill,
+  .gradient-bar__seg,
+  .toast,
+  .toast__bar,
+  .modal,
+  .fx-stagger-item { animation: none !important; }
+  .metric:hover,
+  .cam-card__inner:hover,
+  .pipeline-card:hover,
+  .chip:hover:not(.is-active) { transform: none !important; }
+}

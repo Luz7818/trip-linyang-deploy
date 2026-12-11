@@ -1,0 +1,1615 @@
+/* ============================================================================
+ * 全站子页面 · Apple / Linear 级极简指挥舱视觉与紧凑布局系统
+ * ----------------------------------------------------------------------------
+ * 仅在非总览页加载，与 index.html 的 bento-pipeline.css 共享完全一致的设计语言：
+ *   - 柔和冷灰画布 (#F4F6FA) + 陶瓷双层微边框 + 16px/10px 统一圆角
+ *   - 超精简单行无框页头 (~44px)，用 ⓘ 浮层收纳冗长说明文字
+ *   - 单行浅磨砂遥测条取代厚重堆叠 KPI 白卡
+ *   - Apple 分段 Tab 工作台 & 可折叠高级筛选，大幅消除纵向滚动
+ * 兼容基线 Chromium 80+：不使用 inset / flex gap / aspect-ratio / :focus-visible。
+ * ============================================================================ */
+
+/* ================= 1. 画布与页面容器 ================= */
+body:not([data-page="index"]),
+body:not([data-page="index"]) .app-main {
+  background-color: #F4F6FA;
+}
+
+body:not([data-page="index"]) .page,
+body:not([data-page="index"]) .page.page--wide {
+  max-width: none;
+  padding: 16px 24px 28px;
+}
+
+body:not([data-page="index"]) .page__section + .page__section {
+  margin-top: 14px;
+}
+
+/* ================= 2. 超精简单行无框页头 (~44px) ================= */
+body:not([data-page="index"]) .page__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 44px;
+  padding: 2px 0 6px;
+  margin-bottom: 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body:not([data-page="index"]) .page__titles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin-right: 14px;
+}
+
+body:not([data-page="index"]) .page__title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-right: 10px;
+}
+
+/* 隐藏冗长的双行默认页头描述（改为 ⓘ 浮层按需查看；保留详情页动态副标题） */
+body:not([data-page="index"]) .page__head .page__desc {
+  display: none;
+}
+body:not([data-page="index"]) #page-detail .page__head .page__desc {
+  display: inline-block;
+  margin: 0 0 0 6px;
+  font-size: 12.5px;
+  color: #64748B;
+  line-height: 1.3;
+}
+
+/* 面包屑微胶囊 */
+body:not([data-page="index"]) .page__head .crumb {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px 0 7px;
+  margin: 0 10px 0 0;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.85);
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+}
+body:not([data-page="index"]) .page__head .crumb:hover {
+  background: #FFFFFF;
+  border-color: rgba(37, 99, 235, 0.25);
+  color: #1D4ED8;
+}
+
+/* ⓘ 页面说明轻胶囊与浮层 */
+.sub-info-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.sub-info-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.75);
+  color: #64748B;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+}
+.sub-info-btn:hover,
+.sub-info-btn[aria-expanded="true"] {
+  background: #FFFFFF;
+  border-color: rgba(37, 99, 235, 0.25);
+  color: #0F172A;
+}
+.sub-info-btn:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.sub-info-btn__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #2563EB;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+.sub-info-pop {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  width: 380px;
+  max-width: 82vw;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 18px 36px -8px rgba(15, 23, 42, 0.14);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #475569;
+}
+.sub-info-pop[hidden] {
+  display: none;
+}
+
+/* 页头右侧操作组 */
+body:not([data-page="index"]) .page__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+body:not([data-page="index"]) .page__actions > * + * {
+  margin-left: 8px;
+}
+body:not([data-page="index"]) .page__actions .btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+body:not([data-page="index"]) .page__actions .btn--ghost {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  color: #334155;
+}
+body:not([data-page="index"]) .page__actions .btn--ghost:hover {
+  background: #FFFFFF;
+  border-color: rgba(37, 99, 235, 0.28);
+  color: #1D4ED8;
+}
+body:not([data-page="index"]) .page__actions .btn--primary {
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+}
+
+/* 球机总数微胶囊 */
+#cam-total:not(:empty) {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= 3. 陶瓷双层微边框卡片与表格 ================= */
+body:not([data-page="index"]) .card {
+  position: relative;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 8px 24px -4px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+body:not([data-page="index"]) .card__head {
+  padding: 13px 18px 11px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+  background: rgba(248, 250, 252, 0.55);
+}
+
+body:not([data-page="index"]) .card__title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.01em;
+}
+
+body:not([data-page="index"]) .card__subtitle {
+  font-size: 12px;
+  color: #64748B;
+  margin-top: 2px;
+}
+
+body:not([data-page="index"]) .card__body {
+  padding: 14px 18px 16px;
+}
+
+/* 表格容器统一陶瓷质感 */
+body:not([data-page="index"]) .table-wrap {
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 23, 42, 0.025),
+    0 6px 20px -4px rgba(15, 23, 42, 0.035);
+}
+body:not([data-page="index"]) .card .table-wrap,
+body:not([data-page="index"]) .sub-deck .table-wrap {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body:not([data-page="index"]) .table th {
+  background: #F8FAFC;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748B;
+  letter-spacing: 0.02em;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+body:not([data-page="index"]) .table td {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #1E293B;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.045);
+  font-variant-numeric: tabular-nums;
+}
+body:not([data-page="index"]) .table tbody tr:hover td {
+  background: rgba(37, 99, 235, 0.028);
+}
+
+/* 区块标题降噪 */
+body:not([data-page="index"]) .page__section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.01em;
+}
+body:not([data-page="index"]) .page__section-title .muted {
+  font-size: 12px;
+  font-weight: 400;
+  color: #94A3B8;
+}
+
+/* ================= 4. 单行浅磨砂遥测条（取代厚重 KPI 白卡） ================= */
+body:not([data-page="index"]) #cap-metrics .kpi-grid,
+body:not([data-page="index"]) #sys-metrics .kpi-grid {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 23, 42, 0.025),
+    0 6px 18px -4px rgba(15, 23, 42, 0.03);
+}
+
+body:not([data-page="index"]) #cap-metrics .kpi,
+body:not([data-page="index"]) #sys-metrics .kpi {
+  position: relative;
+  flex: 1 1 160px;
+  min-width: 140px;
+  padding: 6px 16px;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: background 160ms var(--ease);
+}
+body:not([data-page="index"]) #cap-metrics .kpi:hover,
+body:not([data-page="index"]) #sys-metrics .kpi:hover {
+  background: rgba(248, 250, 252, 0.9);
+  transform: none;
+}
+body:not([data-page="index"]) #cap-metrics .kpi + .kpi::before,
+body:not([data-page="index"]) #sys-metrics .kpi + .kpi::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+  background: rgba(15, 23, 42, 0.07);
+}
+body:not([data-page="index"]) #cap-metrics .kpi::after,
+body:not([data-page="index"]) #sys-metrics .kpi::after {
+  display: none;
+}
+body:not([data-page="index"]) #cap-metrics .kpi__label,
+body:not([data-page="index"]) #sys-metrics .kpi__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748B;
+  margin-bottom: 3px;
+}
+body:not([data-page="index"]) #cap-metrics .kpi__value,
+body:not([data-page="index"]) #sys-metrics .kpi__value {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: #0F172A;
+}
+body:not([data-page="index"]) #cap-metrics .kpi__hint,
+body:not([data-page="index"]) #sys-metrics .kpi__hint,
+body:not([data-page="index"]) #cap-metrics .kpi__sub,
+body:not([data-page="index"]) #sys-metrics .kpi__sub {
+  font-size: 11px;
+  color: #94A3B8;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body:not([data-page="index"]) .kpi--warn .kpi__value,
+body:not([data-page="index"]) .kpi.is-warn .kpi__value { color: #D97706; }
+body:not([data-page="index"]) .kpi--danger .kpi__value,
+body:not([data-page="index"]) .kpi.is-danger .kpi__value { color: #DC2626; }
+body:not([data-page="index"]) .kpi--ok .kpi__value,
+body:not([data-page="index"]) .kpi.is-ok .kpi__value { color: #059669; }
+
+/* ================= 5. Apple 分段 Tab 工作台（消除长页滚动） ================= */
+.sub-deck {
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 8px 24px -4px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+.sub-deck__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+  background: rgba(248, 250, 252, 0.65);
+}
+
+.sub-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.sub-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 7.5px;
+  background: transparent;
+  color: #64748B;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+.sub-seg__btn + .sub-seg__btn {
+  margin-left: 2px;
+}
+.sub-seg__btn:hover {
+  color: #0F172A;
+}
+.sub-seg__btn:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.sub-seg__btn.is-active {
+  background: #FFFFFF;
+  color: #0F172A;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.09), 0 1px 1px rgba(15, 23, 42, 0.04);
+}
+
+.sub-deck__meta {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #64748B;
+}
+.sub-deck__meta > * + * {
+  margin-left: 10px;
+}
+
+.sub-deck__body {
+  padding: 14px 16px 16px;
+}
+.sub-deck__body--flush {
+  padding: 0;
+}
+.sub-deck-panel[hidden] {
+  display: none;
+}
+
+/* 顶部 view-tabs 升级为 Apple 轻胶囊分段栏（系统页） */
+body[data-page="system"] .view-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  margin: 0 10px 0 0;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.055);
+  border: 0;
+}
+body[data-page="system"] .view-tab {
+  height: 28px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 7.5px;
+  background: transparent;
+  color: #64748B;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms var(--ease), color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+body[data-page="system"] .view-tab + .view-tab {
+  margin-left: 2px;
+}
+body[data-page="system"] .view-tab.is-active {
+  background: #FFFFFF;
+  color: #0F172A;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+/* ================= 6. 紧凑单行筛选条 + 可折叠时间范围 ================= */
+.sub-filter-shell {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 23, 42, 0.025),
+    0 6px 18px -6px rgba(15, 23, 42, 0.035);
+}
+
+.sub-filter-shell .chip-row {
+  margin: 0 0 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+}
+
+body:not([data-page="index"]) .chip-row .chip {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: #F8FAFC;
+  color: #475569;
+  transition: background 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+}
+body:not([data-page="index"]) .chip-row .chip:hover {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: rgba(37, 99, 235, 0.22);
+}
+body:not([data-page="index"]) .chip-row .chip.is-active {
+  background: #0F172A;
+  color: #FFFFFF;
+  border-color: #0F172A;
+}
+
+.sub-filter-shell .filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.sub-filter-shell .filter-bar__item {
+  display: flex;
+  align-items: center;
+  margin: 0 8px 0 0;
+  min-width: 0;
+}
+.sub-filter-shell .filter-bar__item--wide {
+  flex: 1 1 220px;
+}
+.sub-filter-shell .filter-bar__item .field__label {
+  display: none;
+}
+.sub-filter-shell .filter-bar__item .select,
+.sub-filter-shell .filter-bar__item .input {
+  height: 32px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  border-color: rgba(15, 23, 42, 0.1);
+  background: #FFFFFF;
+}
+.sub-filter-shell .filter-bar__item .search-box {
+  width: 100%;
+}
+.sub-filter-shell .filter-bar__actions {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.sub-filter-shell .filter-bar__actions > * + * {
+  margin-left: 6px;
+}
+.sub-filter-shell .filter-bar__actions .btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+/* 可折叠高级时间筛选行 */
+.sub-adv-toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  background: #F8FAFC;
+  color: #475569;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.sub-adv-toggle:hover,
+.sub-adv-toggle[aria-expanded="true"] {
+  background: #FFFFFF;
+  border-color: rgba(37, 99, 235, 0.25);
+  color: #1D4ED8;
+}
+.sub-adv-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.08);
+}
+.sub-adv-row[hidden] {
+  display: none;
+}
+.sub-adv-row .filter-bar__item {
+  margin-right: 12px;
+}
+.sub-adv-row .filter-bar__item .field__label {
+  display: inline-block;
+  margin: 0 6px 0 0;
+  font-size: 12px;
+  color: #64748B;
+  white-space: nowrap;
+}
+.sub-adv-row .filter-bar__item .input {
+  width: 175px;
+}
+
+/* ================= 7. 截图中心专属美化 (capture.html) ================= */
+body[data-page="capture"] .capture-flow {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(15, 23, 42, 0.025);
+}
+
+/* ================= 8. 球机与桩号专属 Bento 卡片 (cameras.html) ================= */
+body[data-page="cameras"] .cam-card {
+  position: relative;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 8px 20px -4px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), border-color 200ms var(--ease);
+}
+body[data-page="cameras"] .cam-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(37, 99, 235, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 4px 12px rgba(15, 23, 42, 0.05),
+    0 14px 28px -6px rgba(15, 23, 42, 0.08);
+}
+body[data-page="cameras"] .cam-card--offline,
+body[data-page="cameras"] .cam-card.is-offline {
+  border-color: rgba(220, 38, 38, 0.22);
+  background:
+    radial-gradient(ellipse 65% 55% at 100% 0%, rgba(239, 68, 68, 0.1), transparent 70%),
+    #FFFFFF;
+}
+
+/* ================= 9. 事件子视图双栏 Bento 分栏 (events.html) ================= */
+.sub-split-bento {
+  display: grid;
+  grid-template-columns: 1.05fr 1.25fr;
+  grid-column-gap: 16px;
+  grid-row-gap: 16px;
+  align-items: start;
+}
+.sub-split-bento__pane {
+  min-width: 0;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 8px 24px -4px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+.sub-split-bento__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+  background: rgba(248, 250, 252, 0.65);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0F172A;
+}
+.sub-split-bento__head .muted {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #94A3B8;
+}
+.sub-split-bento__body {
+  padding: 12px 14px 14px;
+}
+
+/* ================= 10. 智能体研判一屏无滚工作台 (agent.html) ================= */
+body[data-page="agent"] .chat {
+  height: calc(100vh - 140px);
+  min-height: 520px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 10px 28px -6px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+body[data-page="agent"] .chat__side {
+  background: #F8FAFC;
+  border-right: 1px solid rgba(15, 23, 42, 0.06);
+}
+body[data-page="agent"] .chat__side-head,
+body[data-page="agent"] .chat__head {
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+  background: rgba(255, 255, 255, 0.72);
+}
+body[data-page="agent"] .chat__foot {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(15, 23, 42, 0.055);
+  background: #FAFBFD;
+}
+body[data-page="agent"] .chat__foot .textarea {
+  border-radius: 10px;
+  border-color: rgba(15, 23, 42, 0.1);
+  background: #FFFFFF;
+}
+
+/* ================= 11. 系统页专属紧凑布局 (system.html) ================= */
+body[data-page="system"] .sys-cols {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  grid-column-gap: 16px;
+  grid-row-gap: 16px;
+}
+body[data-page="system"] .sys-runtime-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-column-gap: 16px;
+  grid-row-gap: 16px;
+}
+body[data-page="system"] .sync-preclean {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 60% 80% at 0% 50%, rgba(245, 158, 11, 0.12), transparent 70%),
+    #FFFBEB;
+  border: 1px solid rgba(217, 119, 6, 0.22);
+}
+body[data-page="system"] .sync-preclean__main {
+  flex: 1 1 360px;
+  margin-right: 16px;
+}
+body[data-page="system"] .sync-preclean__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #92400E;
+}
+body[data-page="system"] .sync-preclean__text {
+  font-size: 12px;
+  color: #B45309;
+  margin-top: 2px;
+}
+body[data-page="system"] .sync-preclean .checkbox {
+  margin-top: 0 !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #78350F;
+}
+
+/* ================= 12. 响应式降级 ================= */
+@media (max-width: 1120px) {
+  .sub-split-bento,
+  body[data-page="system"] .sys-cols,
+  body[data-page="system"] .sys-runtime-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  body:not([data-page="index"]) .page,
+  body:not([data-page="index"]) .page.page--wide {
+    padding: 12px 14px 24px;
+  }
+  body:not([data-page="index"]) .page__actions {
+    margin-left: 0;
+    margin-top: 8px;
+  }
+  body:not([data-page="index"]) #cap-metrics .kpi + .kpi::before,
+  body:not([data-page="index"]) #sys-metrics .kpi + .kpi::before {
+    display: none;
+  }
+}
+
+/* ================= 13. 覆盖 polish.css 残留装饰，对齐总览页极简质感 ================= */
+body:not([data-page="index"]) .page__title::before,
+body:not([data-page="index"]) .page__title::after {
+  display: none !important;
+  content: none !important;
+}
+body:not([data-page="index"]) .page__title {
+  padding-left: 0 !important;
+  border-left: 0 !important;
+}
+
+/* 彻底移除 KPI 顶部彩色粗边并左对齐紧凑排布 */
+body:not([data-page="index"]) #cap-metrics .kpi-grid,
+body:not([data-page="index"]) #sys-metrics .kpi-grid {
+  padding: 6px 4px;
+  border-radius: 13px;
+}
+body:not([data-page="index"]) #cap-metrics .kpi,
+body:not([data-page="index"]) #sys-metrics .kpi {
+  border: 0 !important;
+  border-top: 0 !important;
+  text-align: left !important;
+  align-items: flex-start !important;
+  padding: 6px 16px !important;
+  min-height: 0 !important;
+}
+body:not([data-page="index"]) #cap-metrics .kpi::before,
+body:not([data-page="index"]) #sys-metrics .kpi::before {
+  display: none !important;
+  content: none !important;
+}
+body:not([data-page="index"]) #cap-metrics .kpi + .kpi::after,
+body:not([data-page="index"]) #sys-metrics .kpi + .kpi::after {
+  display: block !important;
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: auto !important;
+  top: 10px !important;
+  bottom: 10px !important;
+  width: 1px !important;
+  height: auto !important;
+  background: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* 系统页运行环境键值列表防折行 */
+body[data-page="system"] #sys-env .kv {
+  grid-template-columns: 92px 1fr;
+}
+body[data-page="system"] #sys-env .kv__v,
+body[data-page="system"] #sys-env dd {
+  word-break: break-word;
+  white-space: normal;
+}
+
+/* ================= 14. 精准消除 page__head::before 与 metric-grid 顶边 ================= */
+body:not([data-page="index"]) .page__head::before,
+body:not([data-page="index"]) .page__head::after {
+  display: none !important;
+  content: none !important;
+}
+
+body:not([data-page="index"]) #cap-metrics .metric-grid,
+body:not([data-page="index"]) #sys-metrics .metric-grid {
+  display: flex !important;
+  align-items: stretch !important;
+  flex-wrap: wrap !important;
+  padding: 6px 4px !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(15, 23, 42, 0.025),
+    0 6px 18px -4px rgba(15, 23, 42, 0.03) !important;
+}
+
+body:not([data-page="index"]) #cap-metrics .metric-grid > .metric,
+body:not([data-page="index"]) #sys-metrics .metric-grid > .metric {
+  position: relative !important;
+  flex: 1 1 180px !important;
+  min-height: 0 !important;
+  padding: 8px 18px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: left !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+}
+body:not([data-page="index"]) #cap-metrics .metric-grid > .metric::before,
+body:not([data-page="index"]) #sys-metrics .metric-grid > .metric::before {
+  display: none !important;
+  content: none !important;
+}
+body:not([data-page="index"]) #cap-metrics .metric-grid > .metric + .metric::after,
+body:not([data-page="index"]) #sys-metrics .metric-grid > .metric + .metric::after {
+  display: block !important;
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 10px !important;
+  bottom: 10px !important;
+  width: 1px !important;
+  background: rgba(15, 23, 42, 0.08) !important;
+}
+body:not([data-page="index"]) #cap-metrics .metric__value,
+body:not([data-page="index"]) #sys-metrics .metric__value {
+  font-size: 21px !important;
+  line-height: 1.15 !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: -0.02em !important;
+}
+body:not([data-page="index"]) #cap-metrics .metric__label,
+body:not([data-page="index"]) #sys-metrics .metric__label {
+  margin-top: 3px !important;
+  font-size: 12px !important;
+  color: #475569 !important;
+}
+body:not([data-page="index"]) #cap-metrics .metric__hint,
+body:not([data-page="index"]) #sys-metrics .metric__hint {
+  margin-top: 2px !important;
+  font-size: 11px !important;
+  color: #94A3B8 !important;
+}
+
+/* 系统页运行环境键值列表防窄折行 */
+body[data-page="system"] #sys-env .kv__item,
+body[data-page="system"] #sys-env .dl__row,
+body[data-page="system"] #sys-env tr {
+  vertical-align: top;
+}
+body[data-page="system"] #sys-env th,
+body[data-page="system"] #sys-env dt {
+  white-space: nowrap;
+}
+
+/* ================= 15. 截图任务高密度列表 + 筛选搜索 + 详情抽屉 (capture.html) ================= */
+.cap-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+  background: #FAFBFD;
+}
+.cap-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cap-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  margin: 2px 6px 2px 0;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #FFFFFF;
+  color: #475569;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+}
+.cap-pill:hover {
+  border-color: rgba(37, 99, 235, 0.28);
+  color: #0F172A;
+}
+.cap-pill.is-active {
+  background: #0F172A;
+  color: #FFFFFF;
+  border-color: #0F172A;
+}
+.cap-pill__n {
+  margin-left: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+.cap-pill.is-danger:not(.is-active) {
+  color: #DC2626;
+  border-color: rgba(220, 38, 38, 0.22);
+  background: rgba(254, 242, 242, 0.7);
+}
+.cap-pill.is-warn:not(.is-active) {
+  color: #D97706;
+  border-color: rgba(217, 119, 6, 0.22);
+  background: rgba(255, 251, 235, 0.75);
+}
+
+.cap-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.cap-filters > * + * {
+  margin-left: 8px;
+}
+.cap-filters .select {
+  height: 28px;
+  padding: 0 24px 0 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+.cap-filters .cap-search {
+  width: 190px;
+  height: 28px;
+  padding: 0 10px 0 28px;
+  border-radius: 8px;
+  font-size: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: #FFFFFF;
+  color: #0F172A;
+}
+.cap-filters .cap-search:focus {
+  outline: none;
+  border-color: #2563EB;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+}
+.cap-search-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.cap-search-wrap__ico {
+  position: absolute;
+  left: 9px;
+  color: #94A3B8;
+  pointer-events: none;
+  display: inline-flex;
+}
+
+/* 紧凑高密度任务表 */
+.cap-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.cap-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.cap-table th {
+  padding: 8px 14px;
+  background: #F8FAFC;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748B;
+  text-align: left;
+  white-space: nowrap;
+}
+.cap-table th.is-right,
+.cap-table td.is-right {
+  text-align: right;
+}
+.cap-table tbody tr {
+  cursor: pointer;
+  transition: background 140ms var(--ease);
+}
+.cap-table tbody tr:hover td {
+  background: rgba(37, 99, 235, 0.032);
+}
+.cap-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+  vertical-align: middle;
+  font-size: 12.5px;
+  color: #1E293B;
+  font-variant-numeric: tabular-nums;
+}
+.cap-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.cap-row__main {
+  position: relative;
+  padding-left: 10px;
+}
+.cap-row__bar {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  border-radius: 2px;
+  background: #CBD5E1;
+}
+.cap-row--running .cap-row__bar { background: #2563EB; }
+.cap-row--stale .cap-row__bar   { background: #D97706; }
+.cap-row--failed .cap-row__bar  { background: #DC2626; }
+.cap-row--paused .cap-row__bar  { background: #64748B; }
+
+.cap-row__name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.25;
+}
+.cap-row__id {
+  font-size: 11px;
+  color: #94A3B8;
+  margin-top: 1px;
+}
+.cap-row__ch {
+  font-weight: 600;
+  color: #1E293B;
+}
+.cap-row__sub {
+  font-size: 11.5px;
+  color: #64748B;
+  margin-top: 2px;
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cap-row__err {
+  font-size: 11px;
+  color: #DC2626;
+  margin-top: 3px;
+  max-width: 260px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cap-row__badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cap-row__badges > * {
+  margin-right: 4px;
+  margin-bottom: 2px;
+}
+.cap-row__count {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+}
+.cap-row__unit {
+  font-size: 11px;
+  font-weight: 500;
+  color: #94A3B8;
+  margin-left: 2px;
+}
+.cap-row__ops {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+.cap-row__ops > * + * {
+  margin-left: 4px;
+}
+.cap-row__ops .btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+
+/* 底部分页栏 */
+.cap-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-top: 1px solid rgba(15, 23, 42, 0.055);
+  background: #FAFBFD;
+  font-size: 12px;
+  color: #64748B;
+}
+.cap-pager__ctrl {
+  display: flex;
+  align-items: center;
+}
+.cap-pager__ctrl > * + * {
+  margin-left: 8px;
+}
+.cap-pager__ctrl .select {
+  height: 26px;
+  padding: 0 22px 0 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+.cap-pager__ctrl .btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+
+/* 抽屉内任务详情陶瓷网格 */
+.cap-drawer-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.cap-drawer-badges > * {
+  margin-right: 6px;
+  margin-bottom: 4px;
+}
+.cap-drawer-actions {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: #F8FAFC;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+.cap-drawer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-column-gap: 10px;
+  grid-row-gap: 10px;
+}
+.cap-drawer-grid .task-card__cell {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: #FAFBFD;
+  padding: 11px 13px;
+}
+.cap-drawer-grid .task-card__k {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748B;
+  margin-bottom: 5px;
+}
+.cap-drawer-grid .task-card__val {
+  font-size: 12.5px;
+  color: #0F172A;
+  line-height: 1.45;
+  word-break: break-word;
+}
+.cap-drawer-full {
+  grid-column: 1 / -1;
+}
+
+/* ================= 16. 附图一：指标条数字居左、标题与说明居右横排 ================= */
+body:not([data-page="index"]) #cap-metrics .metric-grid > .metric,
+body:not([data-page="index"]) #sys-metrics .metric-grid > .metric {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  grid-column-gap: 13px !important;
+  grid-row-gap: 2px !important;
+  align-items: center !important;
+  align-content: center !important;
+  padding: 8px 18px !important;
+  min-height: 52px !important;
+}
+body:not([data-page="index"]) #cap-metrics .metric__value,
+body:not([data-page="index"]) #sys-metrics .metric__value {
+  grid-column: 1 !important;
+  grid-row: 1 / 3 !important;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  align-self: center !important;
+}
+body:not([data-page="index"]) #cap-metrics .metric__label,
+body:not([data-page="index"]) #sys-metrics .metric__label {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  margin-top: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #0F172A !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+body:not([data-page="index"]) #cap-metrics .metric__hint,
+body:not([data-page="index"]) #sys-metrics .metric__hint {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  margin-top: 0 !important;
+  font-size: 11px !important;
+  color: #64748B !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* ================= 17. 附图二：系统页运行环境与子系统双栏铺满优化 ================= */
+body[data-page="system"] .sys-cols {
+  display: grid !important;
+  grid-template-columns: 1fr 1.45fr !important;
+  grid-column-gap: 16px !important;
+  grid-row-gap: 16px !important;
+  margin: 0 !important;
+  align-items: stretch !important;
+}
+body[data-page="system"] .sys-cols > * {
+  flex: none !important;
+  max-width: none !important;
+  width: 100% !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+body[data-page="system"] #sys-env .kv-row,
+body[data-page="system"] #sys-env .kv__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+body[data-page="system"] #sys-env .kv__k,
+body[data-page="system"] #sys-env dt {
+  min-width: 96px;
+  white-space: nowrap;
+  color: #64748B;
+}
+body[data-page="system"] #sys-env .kv__v,
+body[data-page="system"] #sys-env dd {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #0F172A;
+  font-weight: 500;
+}
+/* 子系统升级为 2 列精致微卡网格，单屏全览零溢出 */
+body[data-page="system"] #sys-subsystems .subsystem-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-column-gap: 10px;
+  grid-row-gap: 10px;
+}
+body[data-page="system"] #sys-subsystems .subsystem {
+  margin: 0 !important;
+  padding: 11px 12px !important;
+  border-radius: 11px !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  background: #FAFBFD !important;
+  align-items: flex-start !important;
+  transition: background 150ms var(--ease), border-color 150ms var(--ease);
+}
+body[data-page="system"] #sys-subsystems .subsystem:hover {
+  background: #FFFFFF !important;
+  border-color: rgba(37, 99, 235, 0.2) !important;
+}
+body[data-page="system"] #sys-subsystems .subsystem > .badge {
+  flex: 0 0 auto !important;
+  min-width: 68px;
+}
+body[data-page="system"] #sys-subsystems .subsystem__body {
+  margin-left: 10px !important;
+}
+body[data-page="system"] #sys-subsystems .subsystem__name {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #0F172A !important;
+}
+body[data-page="system"] #sys-subsystems .subsystem__meta {
+  font-size: 11.5px !important;
+  color: #64748B !important;
+  line-height: 1.4 !important;
+}
+@media (max-width: 1120px) {
+  body[data-page="system"] .sys-cols {
+    grid-template-columns: 1fr !important;
+  }
+}
+@media (max-width: 720px) {
+  body[data-page="system"] #sys-subsystems .subsystem-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= 18. 子页面页头统一精修（对齐总览页 34px / 9px 体系 + 底部发丝线） ================= */
+body:not([data-page="index"]) .page__head {
+  min-height: 46px !important;
+  padding: 0 0 12px !important;
+  margin-bottom: 16px !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.065) !important;
+}
+body:not([data-page="index"]) .page__title {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+  color: #0F172A !important;
+}
+.sub-info-btn {
+  height: 30px !important;
+  padding: 0 11px !important;
+  border-radius: 9px !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.085) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.025) !important;
+  font-size: 12px !important;
+  color: #475569 !important;
+}
+body:not([data-page="index"]) .page__actions .btn {
+  height: 34px !important;
+  padding: 0 13px !important;
+  border-radius: 9px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+body:not([data-page="index"]) .page__actions .btn--ghost {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+body:not([data-page="index"]) .page__actions .btn--primary {
+  background: linear-gradient(180deg, #2B6CF6 0%, #1D4ED8 100%) !important;
+  border: 1px solid rgba(29, 78, 216, 0.9) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 3px rgba(37, 99, 235, 0.26) !important;
+}
+
+/* ================= 19. 附图三：Linear 底划线一级 Tab + 克制单色圆点筛选条（彻底消除双排胶囊打架） ================= */
+.sub-deck__head {
+  padding: 0 16px !important;
+  min-height: 44px !important;
+  background: #FFFFFF !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
+}
+.sub-seg {
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  height: 44px !important;
+}
+.sub-seg__btn {
+  position: relative !important;
+  height: 44px !important;
+  padding: 0 4px !important;
+  margin-right: 22px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #64748B !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+.sub-seg__btn + .sub-seg__btn {
+  margin-left: 0 !important;
+}
+.sub-seg__btn:hover {
+  color: #0F172A !important;
+}
+.sub-seg__btn.is-active {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #0F172A !important;
+  font-weight: 700 !important;
+}
+.sub-seg__btn.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: #2563EB;
+}
+
+/* 筛选条降噪：统一精致圆角小方片 + 微圆点状态提示，告别花哨彩色椭圆 */
+.cap-toolbar {
+  padding: 10px 16px !important;
+  background: #F8FAFC !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+}
+.cap-pill {
+  height: 27px !important;
+  padding: 0 10px !important;
+  margin: 0 6px 0 0 !important;
+  border-radius: 7px !important;
+  border: 1px solid rgba(15, 23, 42, 0.075) !important;
+  background: #FFFFFF !important;
+  color: #475569 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 1px rgba(15, 23, 42, 0.02) !important;
+}
+.cap-pill:hover {
+  border-color: rgba(15, 23, 42, 0.18) !important;
+  color: #0F172A !important;
+}
+.cap-pill.is-warn:not(.is-active),
+.cap-pill.is-danger:not(.is-active) {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.085) !important;
+  color: #334155 !important;
+}
+.cap-pill.is-warn:not(.is-active)::before,
+.cap-pill.is-danger:not(.is-active)::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+.cap-pill.is-warn:not(.is-active)::before { background: #D97706; }
+.cap-pill.is-danger:not(.is-active)::before { background: #DC2626; }
+.cap-pill.is-active {
+  background: #0F172A !important;
+  border-color: #0F172A !important;
+  color: #FFFFFF !important;
+}
+.cap-pill__n {
+  margin-left: 5px !important;
+  font-size: 11px !important;
+  opacity: 0.68 !important;
+}
+
+/* ================= 20. 紧急修复：解除 polish.css .page__head overflow:hidden 裁切浮层 + 隐藏重复流程条 + 分页防折行 ================= */
+body:not([data-page="index"]) .page__head {
+  overflow: visible !important;
+  position: relative !important;
+  z-index: 40 !important;
+}
+.sub-info-wrap {
+  position: relative !important;
+  z-index: 45 !important;
+}
+.sub-info-pop {
+  z-index: 120 !important;
+  width: 440px !important;
+  padding: 14px 16px !important;
+  border-radius: 13px !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 20px 44px -8px rgba(15, 23, 42, 0.16) !important;
+}
+.sub-info-pop[hidden] {
+  display: none !important;
+}
+.sub-info-pop__steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+.sub-info-pop__step {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0F172A;
+  margin: 2px 6px 2px 0;
+}
+.sub-info-pop__no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.1);
+  color: #1D4ED8;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.sub-info-pop__arrow {
+  color: #CBD5E1;
+  margin-right: 6px;
+  font-size: 11px;
+}
+
+/* 彻底隐藏重复的 #cap-flow，防止 pages.css display:flex 覆盖 [hidden] */
+#cap-flow[hidden],
+.capture-flow[hidden] {
+  display: none !important;
+}
+
+/* 分页页码防折行 */
+.cap-pager__ctrl {
+  flex-wrap: nowrap !important;
+}
+.cap-pager__ctrl span,
+.cap-pager__ctrl .btn {
+  white-space: nowrap !important;
+}
+
+/* ================= 21. 像素级左右对齐 + 统一 16px 纵向呼吸间距 ================= */
+body:not([data-page="index"]) #cap-metrics .metric-grid,
+body:not([data-page="index"]) #sys-metrics .metric-grid {
+  margin: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+body:not([data-page="index"]) #cap-metrics,
+body:not([data-page="index"]) #sys-metrics {
+  margin-bottom: 16px !important;
+}

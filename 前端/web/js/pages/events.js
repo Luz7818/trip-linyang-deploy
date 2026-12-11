@@ -1173,10 +1173,185 @@
     return ui.badge('unknown', { text: '流量未知', tone: 'warn', icon: 'info' });
   }
 
+  var recView = {
+    items: [],
+    stats: {},
+    total: 0,
+    filter: 'all',
+    q: '',
+    page: 1,
+    pageSize: 10
+  };
+
+  function recMatches(it) {
+    if (recView.filter === 'grouped' && !it.grouped) { return false; }
+    if (recView.filter === 'ungrouped' && it.grouped) { return false; }
+    if (recView.filter === 'unknown' && it.flowStatus !== 'unknown') { return false; }
+    if (recView.q) {
+      var kw = recView.q.toLowerCase();
+      var hay = [it.cameraFolder, it.cameraId, it.observationId, it.flowReason, it.outcomeReason, it.generatedAt].join(' ').toLowerCase();
+      if (hay.indexOf(kw) === -1) { return false; }
+    }
+    return true;
+  }
+
+  function renderRecognitionList() {
+    var listRegion2 = document.getElementById('rec-list');
+    if (!listRegion2) { return; }
+    var all = recView.items || [];
+    var st = recView.stats || {};
+    var filtered = [];
+    for (var i = 0; i < all.length; i++) {
+      if (recMatches(all[i])) { filtered.push(all[i]); }
+    }
+    var totalPages = Math.max(1, Math.ceil(filtered.length / recView.pageSize));
+    if (recView.page > totalPages) { recView.page = totalPages; }
+    var startIdx = (recView.page - 1) * recView.pageSize;
+    var slice = filtered.slice(startIdx, startIdx + recView.pageSize);
+
+    var pillDefs = [
+      { key: 'all', label: '全部', n: recView.total || all.length, cls: '' },
+      { key: 'grouped', label: '已聚合', n: st.grouped || 0, cls: '' },
+      { key: 'ungrouped', label: '未聚合', n: st.ungrouped || 0, cls: (st.ungrouped ? ' is-warn' : '') },
+      { key: 'unknown', label: '流量未知', n: st.flowUnknown || 0, cls: (st.flowUnknown ? ' is-warn' : '') }
+    ];
+    var pillsHtml = '';
+    for (var k = 0; k < pillDefs.length; k++) {
+      var pd = pillDefs[k];
+      pillsHtml += '<button type="button" class="cap-pill' + pd.cls + (recView.filter === pd.key ? ' is-active' : '') +
+        '" data-rec-filter="' + pd.key + '">' + esc(pd.label) + '<span class="cap-pill__n">' + pd.n + '</span></button>';
+    }
+
+    var toolbar = '<div class="cap-toolbar">' +
+      '<div class="cap-pills" role="group" aria-label="按观测状态筛选">' + pillsHtml + '</div>' +
+      '<div class="cap-filters">' +
+        '<div class="cap-search-wrap">' +
+          '<span class="cap-search-wrap__ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>' +
+          '<input type="search" class="cap-search" id="rec-filter-q" value="' + esc(recView.q) + '" placeholder="搜索通道 / 球机 / 阻断原因" maxlength="48">' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    var bodyHtml = '';
+    if (!slice.length) {
+      bodyHtml = '<div style="padding:28px 16px;">' + ui.emptyState({ title: '没有符合条件的识别观测' }) + '</div>';
+    } else {
+      var rows = '';
+      for (var j = 0; j < slice.length; j++) {
+        var it = slice[j];
+        var barCls = it.flowStatus === 'unknown' || !it.grouped ? 'cap-row--stale' : 'cap-row--running';
+        var reason = it.flowReason || it.outcomeReason || F.DASH;
+        rows += '<tr class="is-clickable ' + barCls + '" data-obs-id="' + esc(it.observationId) + '" tabindex="0" aria-label="查看观测 ' + esc(it.observationId) + '">' +
+          '<td>' +
+            '<div class="cap-row__main">' +
+              '<span class="cap-row__bar" aria-hidden="true"></span>' +
+              '<div class="cap-row__name">' + esc(it.cameraFolder || F.DASH) + '</div>' +
+              '<div class="cap-row__id mono">' + esc(it.cameraId || '') + '</div>' +
+            '</div>' +
+          '</td>' +
+          '<td>' +
+            '<div class="cap-row__ch">' + esc(it.generatedAt || F.DASH) + '</div>' +
+            '<div class="cap-row__sub">' + (it.grouped ? '三球机合并' : '单球机（未聚合）') + '</div>' +
+          '</td>' +
+          '<td><span class="cap-row__count">' + esc(String(it.frameCount === null || it.frameCount === undefined ? 0 : it.frameCount)) + '</span><span class="cap-row__unit">帧</span></td>' +
+          '<td>' + flowStatusBadge(it.flowStatus) + '</td>' +
+          '<td><div class="cap-row__sub" style="max-width:300px;" title="' + esc(reason) + '">' + esc(reason) + '</div></td>' +
+          '<td class="is-right"><button type="button" class="btn btn--sm btn--ghost" data-obs-open="' + esc(it.observationId) + '">详情</button></td>' +
+        '</tr>';
+      }
+      bodyHtml = '<div class="cap-table-wrap"><table class="cap-table">' +
+        '<thead><tr>' +
+          '<th>通道 / 球机</th>' +
+          '<th>生成时间与聚合</th>' +
+          '<th>帧数</th>' +
+          '<th>流量质量</th>' +
+          '<th>等待 / 阻断原因</th>' +
+          '<th class="is-right">操作</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table></div>';
+    }
+
+    var fromN = filtered.length ? (startIdx + 1) : 0;
+    var toN = startIdx + slice.length;
+    var pager = '<div class="cap-pager">' +
+      '<span>显示 ' + fromN + '–' + toN + ' / 共 ' + filtered.length + ' 条（总计 ' + all.length + ' 条）</span>' +
+      '<div class="cap-pager__ctrl">' +
+        '<select class="select" id="rec-page-size" aria-label="每页条数">' +
+          '<option value="10"' + (recView.pageSize === 10 ? ' selected' : '') + '>10 条/页</option>' +
+          '<option value="20"' + (recView.pageSize === 20 ? ' selected' : '') + '>20 条/页</option>' +
+          '<option value="50"' + (recView.pageSize === 50 ? ' selected' : '') + '>50 条/页</option>' +
+        '</select>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-rec-page="prev"' + (recView.page <= 1 ? ' disabled' : '') + '>上一页</button>' +
+        '<span>' + recView.page + ' / ' + totalPages + '</span>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-rec-page="next"' + (recView.page >= totalPages ? ' disabled' : '') + '>下一页</button>' +
+      '</div>' +
+    '</div>';
+
+    var activeEl = document.activeElement;
+    var restoreSearch = activeEl && activeEl.id === 'rec-filter-q';
+    var selPos = restoreSearch ? activeEl.selectionStart : null;
+
+    listRegion2.innerHTML = toolbar + bodyHtml + pager;
+
+    if (restoreSearch) {
+      var inp = document.getElementById('rec-filter-q');
+      if (inp) {
+        inp.focus();
+        if (selPos !== null && inp.setSelectionRange) {
+          try { inp.setSelectionRange(selPos, selPos); } catch (e) {}
+        }
+      }
+    }
+  }
+
+  function bindRecognitionControls() {
+    var listRegion2 = document.getElementById('rec-list');
+    if (!listRegion2 || listRegion2.getAttribute('data-rec-bound')) { return; }
+    listRegion2.setAttribute('data-rec-bound', '1');
+    listRegion2.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var fbtn = t && t.closest ? t.closest('[data-rec-filter]') : null;
+      if (fbtn) {
+        recView.filter = fbtn.getAttribute('data-rec-filter') || 'all';
+        recView.page = 1;
+        renderRecognitionList();
+        return;
+      }
+      var pbtn = t && t.closest ? t.closest('[data-rec-page]') : null;
+      if (pbtn) {
+        var dir = pbtn.getAttribute('data-rec-page');
+        if (dir === 'prev' && recView.page > 1) { recView.page--; renderRecognitionList(); }
+        else if (dir === 'next') { recView.page++; renderRecognitionList(); }
+        return;
+      }
+      var obtn = t && t.closest ? t.closest('[data-obs-open]') : null;
+      if (obtn) {
+        ev.stopPropagation();
+        loadRecognitionDetail(obtn.getAttribute('data-obs-open'));
+      }
+    });
+    listRegion2.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'rec-filter-q') {
+        recView.q = ev.target.value || '';
+        recView.page = 1;
+        renderRecognitionList();
+      }
+    });
+    listRegion2.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.id === 'rec-page-size') {
+        recView.pageSize = parseInt(ev.target.value, 10) || 10;
+        recView.page = 1;
+        renderRecognitionList();
+      }
+    });
+  }
+
   function loadRecognition() {
     var listRegion2 = document.getElementById('rec-list');
     var capsRegion = document.getElementById('rec-caps');
     if (!listRegion2) { return; }
+    bindRecognitionControls();
     ui.renderSkeleton(listRegion2, { table: true, rows: 4, cols: 6 });
     return Promise.all([
       api.pipeline.recognitionList({ page: 1, pageSize: 50 }),
@@ -1191,27 +1366,11 @@
       }
       if (!l.ok) { page.present(l, { region: listRegion2, retry: loadRecognition }); return; }
       var data = l.data;
-      var rows = [];
-      for (var j = 0; j < data.items.length; j++) {
-        var it = data.items[j];
-        rows.push({
-          attrs: { 'class': 'is-clickable', 'data-obs-id': it.observationId, 'tabindex': '0',
-                   'aria-label': '查看观测 ' + it.observationId },
-          cells: [
-            page.cellPrimary(it.cameraFolder || F.DASH, it.cameraId || ''),
-            page.cellPrimary(it.generatedAt || F.DASH, it.grouped ? '三球机合并' : '单球机（未聚合）'),
-            esc(String(it.frameCount === null || it.frameCount === undefined ? 0 : it.frameCount)),
-            flowStatusBadge(it.flowStatus),
-            esc(it.flowReason || it.outcomeReason || F.DASH)
-          ]
-        });
-      }
-      listRegion2.innerHTML = ui.table({
-        caption: '识别观测',
-        head: [{ label: '通道 / 球机' }, { label: '生成时间' }, { label: '帧数' }, { label: '流量质量' }, { label: '等待 / 阻断原因' }],
-        rows: rows,
-        empty: '当前没有观测'
-      });
+      recView.items = data.items || [];
+      recView.stats = data.stats || {};
+      recView.total = data.total || recView.items.length;
+      recView.page = 1;
+      renderRecognitionList();
       var asOf = document.getElementById('rec-asof');
       if (asOf) {
         asOf.textContent = '共 ' + data.total + ' 条 · 已聚合 ' + (data.stats.grouped || 0) +
@@ -1221,11 +1380,16 @@
   }
 
   function loadRecognitionDetail(observationId) {
-    var region = document.getElementById('rec-detail');
-    if (!region) { return; }
-    ui.renderSkeleton(region, { rows: 4 });
+    var dRef = ui.drawer({
+      title: '观测详情',
+      subtitle: observationId + ' · 时间窗质量校验',
+      width: 560,
+      bodyHtml: '<div style="padding:16px 0;" class="muted">正在加载观测详情…</div>'
+    });
     return api.pipeline.recognitionDetail(observationId).then(function (res) {
-      if (!res.ok) { page.present(res, { region: region, retry: function () { loadRecognitionDetail(observationId); } }); return; }
+      var target = (dRef && dRef.body) || document.getElementById('rec-detail');
+      if (!target) { return; }
+      if (!res.ok) { page.present(res, { region: target, retry: function () { loadRecognitionDetail(observationId); } }); return; }
       var d = res.data;
       var tw = d.timeWindow || {};
       var h = ui.kvList([
@@ -1258,7 +1422,9 @@
         });
       }
       h += '</div>';
-      region.innerHTML = h;
+      target.innerHTML = h;
+      var legacy = document.getElementById('rec-detail');
+      if (legacy && legacy !== target) { legacy.innerHTML = h; }
     });
   }
 

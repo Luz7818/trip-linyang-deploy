@@ -46,9 +46,10 @@
   };
 
   function icon(name, size, extraClass) {
-    var path = ICONS[name] || ICONS.info;
+    var key = ICONS[name] ? name : 'info';
+    var path = ICONS[key];
     var s = size || 16;
-    return '<svg class="icon' + (extraClass ? ' ' + extraClass : '') + '" width="' + s + '" height="' + s +
+    return '<svg class="icon' + (extraClass ? ' ' + extraClass : '') + '" data-icon="' + key + '" width="' + s + '" height="' + s +
       '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
       'stroke-linejoin="round" aria-hidden="true" focusable="false">' + path + '</svg>';
   }
@@ -132,7 +133,8 @@
     node.innerHTML = icon(ic, 16) + '<div class="toast__body"><div class="toast__msg">' + esc(message) + '</div>' +
       (opts.detail ? '<div class="toast__detail">' + esc(opts.detail) + '</div>' : '') +
       (opts.traceId ? '<div class="toast__trace">traceId：' + esc(opts.traceId) + '</div>' : '') + '</div>' +
-      '<button type="button" class="toast__close" aria-label="关闭提示">' + icon('x', 14) + '</button>';
+      '<button type="button" class="toast__close" aria-label="关闭提示">' + icon('x', 14) + '</button>' +
+      '<span class="toast__bar" style="--toast-life:' + life + 'ms" aria-hidden="true"></span>';
     node.querySelector('.toast__close').addEventListener('click', function () { removeToast(node); });
     host.appendChild(node);
     node.__tripKey = key;
@@ -1096,14 +1098,95 @@
     return index;
   }
 
+  function prefersReducedMotion() {
+    var cfg = TRIP.config ? (TRIP.config() || {}) : {};
+    if (cfg.motion && cfg.motion.enabled === false) { return true; }
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /* 指标数字平滑滚动递增（支持整数、小数与 "a / b" 比值，轮询相同值不重播） */
+  function animateNumberText(node, rawText, durationMs) {
+    var match = String(rawText).match(/^(\s*)(\d+(?:\.\d+)?)(\s*)$/);
+    if (!match) { return; }
+    var target = Number(match[2]);
+    if (!isFinite(target) || target === 0) { return; }
+    var decimals = match[2].indexOf('.') >= 0 ? (match[2].length - match[2].indexOf('.') - 1) : 0;
+    var prefix = match[1];
+    var suffix = match[3];
+    var startAt = null;
+    var dur = durationMs || 420;
+    function step(ts) {
+      if (startAt === null) { startAt = ts; }
+      var p = Math.min((ts - startAt) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var current = target * eased;
+      node.nodeValue = prefix + (decimals > 0 ? current.toFixed(decimals) : String(Math.round(current))) + suffix;
+      if (p < 1) {
+        window.requestAnimationFrame(step);
+      } else {
+        node.nodeValue = rawText;
+      }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  function countUp(root) {
+    if (!root || !window.requestAnimationFrame || prefersReducedMotion()) { return 0; }
+    var cfg = TRIP.config ? (TRIP.config() || {}) : {};
+    var dur = (cfg.motion && cfg.motion.countUpMs) || 420;
+    var nodes = root.querySelectorAll('.metric__value');
+    var count = 0;
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var sig = el.textContent || '';
+      if (!sig || el.getAttribute('data-counted-sig') === sig) { continue; }
+      /* 跳过日期时间类大字（如 2026-12-07 20:03:12） */
+      if (/\d{4}-\d{2}-\d{2}/.test(sig)) {
+        el.setAttribute('data-counted-sig', sig);
+        continue;
+      }
+      el.setAttribute('data-counted-sig', sig);
+      var first = el.firstChild;
+      if (first && first.nodeType === 3) {
+        var valStr = first.nodeValue || '';
+        if (/^\s*\d+(?:\.\d+)?\s*$/.test(valStr)) {
+          animateNumberText(first, valStr, dur);
+          count += 1;
+        }
+      }
+    }
+    return count;
+  }
+
+  /* 卡片 / 列表项错峰轻弹入场（仅首次出现播放） */
+  function stagger(root, selector) {
+    if (!root || prefersReducedMotion()) { return 0; }
+    var cfg = TRIP.config ? (TRIP.config() || {}) : {};
+    var stepMs = (cfg.motion && cfg.motion.staggerMs) || 30;
+    var items = root.querySelectorAll(selector || '.metric, .pipeline-card, .cam-card, .corridor');
+    var applied = 0;
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i];
+      if (el.getAttribute('data-staggered') === '1') { continue; }
+      el.setAttribute('data-staggered', '1');
+      el.style.setProperty('--fx-item-delay', Math.min(applied * stepMs, 210) + 'ms');
+      el.classList.add('fx-stagger-item');
+      applied += 1;
+    }
+    return applied;
+  }
+
   function reveal(root) {
     if (!root || root.getAttribute('data-fx-done') === '1') { return false; }
+    var cfg = TRIP.config ? (TRIP.config() || {}) : {};
+    var stepMs = (cfg.motion && cfg.motion.staggerMs) || 32;
     var nodes = root.querySelectorAll('[data-fx], .page__head, .page__section');
     for (var i = 0; i < nodes.length; i++) {
-      nodes[i].style.setProperty('--fx-delay', Math.min(i * 45, 270) + 'ms');
+      nodes[i].style.setProperty('--fx-delay', Math.min(i * stepMs, 220) + 'ms');
     }
     root.classList.add('fx-in');
     root.setAttribute('data-fx-done', '1');
+    countUp(root);
     return true;
   }
 
@@ -1164,6 +1247,8 @@
     callout: callout,
     dangerBlock: dangerBlock,
     reveal: reveal,
+    countUp: countUp,
+    stagger: stagger,
     streamReveal: streamReveal,
     fadeIn: fadeIn,
     flash: flash,

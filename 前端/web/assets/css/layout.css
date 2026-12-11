@@ -1,5 +1,31 @@
-/* 应用外壳：顶栏 + 左侧导航 + 主内容区 */
+/* 应用外壳：顶栏 + 路由进度条 + 左侧导航 + 主内容区 */
 .app { min-height: 100vh; max-width: 100%; }
+
+/* ---------------- 顶部路由切换进度条 ---------------- */
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  z-index: 260;
+  pointer-events: none;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #1B64DF 0%, #3B82F6 60%, #60A5FA 100%);
+  box-shadow: 0 0 8px rgba(27, 100, 223, 0.45);
+  transition: transform 280ms var(--ease), opacity 220ms var(--ease);
+}
+.route-progress.is-active {
+  opacity: 1;
+  transform: scaleX(0.76);
+}
+.route-progress.is-done {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 160ms var(--ease), opacity 220ms var(--ease) 100ms;
+}
 
 /* ---------------- 顶栏 ---------------- */
 .app-topbar {
@@ -7,11 +33,15 @@
   top: 0;
   z-index: 40;
   height: var(--topbar-h);
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--separator);
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-topbar);
   display: flex;
   align-items: center;
   padding: 0 var(--sp-5);
+  view-transition-name: app-topbar;
 }
 
 .app-topbar__brand {
@@ -22,27 +52,34 @@
   overflow: hidden;
 }
 .app-topbar__logo {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--primary);
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #2474F2 0%, #1450B8 100%);
   color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(27, 100, 223, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 32px;
+  flex: 0 0 34px;
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease);
+}
+.app-topbar__brand:hover .app-topbar__logo {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 5px 14px rgba(27, 100, 223, 0.34);
 }
 .app-topbar__names { margin-left: var(--sp-3); min-width: 0; }
 .app-topbar__title {
   font-size: var(--fs-16);
   font-weight: 600;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .app-topbar__sub {
   font-size: var(--fs-12);
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -64,7 +101,7 @@
   align-items: center;
   font-size: var(--fs-12);
   color: var(--text-secondary);
-  border-left: 1px solid var(--separator);
+  border-left: 1px solid var(--border);
   padding-left: var(--sp-4);
   flex: 0 0 auto;
   white-space: nowrap;
@@ -82,10 +119,9 @@
 .app-sidebar {
   flex: 0 0 var(--sidebar-w-expanded);
   width: var(--sidebar-w-expanded);
-  background: var(--surface-2);
-  border-right: 1px solid var(--separator);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
   padding: var(--sp-4) var(--sp-3);
-  /* 桌面端：侧栏固定在顶栏下方，正文滚动时不随正文滚走；内容过高时自己滚动 */
   position: sticky;
   top: var(--topbar-h);
   align-self: flex-start;
@@ -93,11 +129,17 @@
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
+  view-transition-name: app-sidebar;
 }
-.app-sidebar__group + .app-sidebar__group { margin-top: var(--sp-5); }
+.app-sidebar__group + .app-sidebar__group {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--separator);
+}
 .app-sidebar__label {
-  font-size: var(--fs-11);
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--text-tertiary);
   padding: 0 var(--sp-3) var(--sp-2);
 }
@@ -105,7 +147,7 @@
 .nav-item {
   display: flex;
   align-items: center;
-  height: 36px;
+  height: 38px;
   padding: 0 var(--sp-3);
   border-radius: var(--radius-control);
   color: var(--text-secondary);
@@ -113,18 +155,46 @@
   text-decoration: none;
   position: relative;
 }
-.nav-item + .nav-item { margin-top: 2px; }
-.nav-item:hover { background: var(--surface-hover); color: var(--text); text-decoration: none; }
+.nav-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--primary);
+  opacity: 0;
+  transform: scaleY(0.35);
+  transition: opacity var(--dur-normal) var(--ease), transform var(--dur-normal) var(--ease-spring);
+}
+.nav-item + .nav-item { margin-top: 3px; }
+.nav-item:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  text-decoration: none;
+}
 .nav-item.is-active {
   background: var(--primary-soft);
   color: var(--primary-text);
-  font-weight: 500;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(27, 100, 223, 0.14);
+}
+.nav-item.is-active::before {
+  opacity: 1;
+  transform: scaleY(1);
 }
 .nav-item.is-active .nav-item__icon { color: var(--primary-text); }
-.nav-item__icon { flex: 0 0 auto; display: flex; }
+.nav-item__icon {
+  flex: 0 0 auto;
+  display: flex;
+  transition: transform var(--dur-fast) var(--ease);
+}
+.nav-item:hover .nav-item__icon { transform: scale(1.06); }
 .nav-item__text { margin-left: var(--sp-3); flex: 1 1 auto; }
 .nav-item__count {
   font-size: var(--fs-12);
+  font-weight: 600;
   color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
 }
@@ -135,6 +205,7 @@
   padding: var(--sp-3);
   border-radius: var(--radius-control);
   background: var(--surface-sunken);
+  border: 1px solid var(--separator);
   font-size: var(--fs-12);
   color: var(--text-secondary);
   line-height: var(--lh-normal);
@@ -148,14 +219,11 @@
   max-width: 100%;
   display: flex;
   flex-direction: column;
+  view-transition-name: app-main;
   transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 
-/* 收起态：侧栏与主区宽度同步收窄。
-   只在 >640px 生效：≤640px 暂留横向导航条，不能被 68px rail 规则覆盖。
-   展开：宽度立即开始，360ms。
-   收起：先等文字淡出 150ms，再用 320ms 收窄（合计 470ms）。
-   两个方向都由「目标态」上的 transition 决定，因此连续切换会从当前值重定向。 */
+/* 收起态：侧栏与主区宽度同步收窄 */
 @media (min-width: 641px) {
   .app-sidebar {
     transition: flex-basis var(--sidebar-expand-dur) var(--ease),
@@ -194,11 +262,11 @@
 .page__head {
   display: flex;
   align-items: flex-start;
-  margin-bottom: var(--sp-4);
+  margin-bottom: var(--sp-5);
 }
 .page__titles { min-width: 0; flex: 1 1 auto; }
-.page__title { font-size: var(--fs-20); font-weight: 600; }
-.page__desc { margin-top: var(--sp-1); font-size: var(--fs-13); color: var(--text-secondary); }
+.page__title { font-size: var(--fs-20); font-weight: 700; color: var(--text); }
+.page__desc { margin-top: 6px; font-size: var(--fs-13); color: var(--text-secondary); line-height: 1.5; }
 .page__actions { flex: 0 0 auto; display: flex; align-items: center; }
 .page__actions > * + * { margin-left: var(--sp-2); }
 
@@ -209,6 +277,17 @@
   margin-bottom: var(--sp-3);
   display: flex;
   align-items: center;
+  color: var(--text);
+}
+.page__section-title::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--primary);
+  margin-right: 8px;
+  flex: 0 0 auto;
 }
 .page__section-title > * + * { margin-left: var(--sp-2); }
 
@@ -224,9 +303,7 @@
 .grid__cell--1\/4 { flex: 0 0 25%; max-width: 25%; }
 .grid__cell--3\/4 { flex: 0 0 75%; max-width: 75%; }
 
-/* ---------------- 窄屏 ----------------
-   641–1000px 继续使用 flex rail（是否收起由 html.is-sidebar-collapsed 决定）；
-   ≤640px 改为 overlay 抽屉：侧栏整块滑出，主内容保持 100% 宽、不被挤压。 */
+/* ---------------- 窄屏 ---------------- */
 @media (max-width: 1000px) {
   .app-topbar__sub { display: none; }
   .page { padding: var(--sp-4); }
@@ -237,7 +314,6 @@
   .grid__cell--3\/4 { flex: 0 0 100%; max-width: 100%; }
 }
 
-/* overlay 遮罩：位于顶栏下方、侧栏之下（侧栏 z=70，遮罩 z=69，详情抽屉 z=90） */
 .app-sidebar-backdrop {
   position: fixed;
   top: var(--topbar-h);
@@ -246,6 +322,8 @@
   left: 0;
   z-index: calc(var(--sidebar-overlay-z) - 1);
   background: var(--overlay);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--dur-normal) var(--ease), visibility 0s linear var(--dur-normal);
@@ -256,8 +334,6 @@ html.is-sidebar-drawer-open .app-sidebar-backdrop {
   transition-delay: 0s;
 }
 
-/* 抽屉打开期间顶栏背景控件不得响应指针（遮罩盖不到顶栏）：
-   菜单触发器必须保持可点，否则没有关闭入口。 */
 html.is-sidebar-drawer-open .app-topbar > *:not(.app-topbar__sidebar-toggle) { pointer-events: none; }
 html.is-sidebar-drawer-open .app-topbar__sidebar-toggle { pointer-events: auto; }
 
@@ -271,12 +347,10 @@ html.is-sidebar-drawer-open .app-topbar__sidebar-toggle { pointer-events: auto; 
     z-index: var(--sidebar-overlay-z);
     width: var(--sidebar-drawer-w);
     max-width: var(--sidebar-drawer-max);
-    /* 高度由 top + bottom 决定：移动端 100vh 会比可视区高，把底部关闭按钮裁掉。
-       必须同时复位 align-self —— 基础规则的 align-self:flex-start 会让
-       「height:auto + top/bottom」的绝对定位盒子按内容收缩，而不是拉伸到视口底。 */
     height: auto;
     align-self: auto;
     flex: none;
+    box-shadow: var(--shadow-overlay);
     transform: translateX(-100%);
     visibility: hidden;
     transition: transform var(--dur-normal) var(--ease), visibility 0s linear var(--dur-normal);
@@ -286,9 +360,7 @@ html.is-sidebar-drawer-open .app-topbar__sidebar-toggle { pointer-events: auto; 
     visibility: visible;
     transition-delay: 0s;
   }
-  /* 打开期间锁定页面滚动 */
   html.is-sidebar-drawer-open body { overflow: hidden; }
-  /* overlay 下主内容独占整行：既不按 rail 宽度扣减，也不参与宽度过渡 */
   .app-main {
     flex: none;
     width: 100%;
@@ -305,8 +377,6 @@ html.is-sidebar-drawer-open .app-topbar__sidebar-toggle { pointer-events: auto; 
   .page__actions > * { flex: 1 1 auto; justify-content: center; }
 }
 
-/* 断点跨越（rail ↔ overlay）不得播放宽度 / 位移动画：
-   shared.js 在 resize 里挂上该 class 并强制回流，让新断点的终态直接落定。 */
 html.is-sidebar-mode-switch .app-sidebar,
 html.is-sidebar-mode-switch .app-main,
 html.is-sidebar-mode-switch .app-sidebar-backdrop,
@@ -317,9 +387,8 @@ html.is-sidebar-mode-switch .app-sidebar__label,
 html.is-sidebar-mode-switch .nav-item__text,
 html.is-sidebar-mode-switch .app-sidebar__toggle-text { transition: none !important; }
 
-/* reduced-motion：主区不做任何过渡。
-   必须 !important —— 收起态的 html.is-sidebar-collapsed .app-main（0,2,0）
-   会压过这里的 .app-main（0,1,0），否则侧栏瞬时收窄而主区还在跑 320ms 宽度动画。 */
 @media (prefers-reduced-motion: reduce) {
   .app-main { transition: none !important; }
+  .route-progress { transition: none !important; }
+  .nav-item::before { transition: none !important; }
 }

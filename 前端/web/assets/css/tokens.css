@@ -1,61 +1,60 @@
 /*
- * 设计令牌（唯一一处定义颜色 / 间距 / 圆角 / 阴影 / 字号）。
- * 视觉方向：浅色政务工作台 —— 主色 #1E6EE6，卡片 + 圆角，平面品牌色主按钮。
- * 浏览器基线 Chromium 80+：不使用 inset / flex gap / aspect-ratio / :is() / :where()。
+ * 设计令牌（唯一一处定义颜色 / 间距 / 圆角 / 阴影 / 字号 / 动效）。
+ * 视觉方向：现代交通指挥政务工作台 —— 沉稳冷灰蓝画布 + 清晰微描边卡片 + 层次阴影 + 品牌蓝主色。
+ * 浏览器基线 Chromium 80+：不使用 inset / flex gap / aspect-ratio / :focus-visible / :is() / :where()。
  */
 :root {
-  /* ---- 画布与表面：相邻层感知明度差约 1.4 ---- */
-  --surface-1: #F1F3F6;
-  --surface-2: #F5F7F9;
-  --surface-3: #FAFBFC;
+  /* ---- 画布与表面：清晰阶梯层次，卡片与画布边界分明 ---- */
+  --surface-1: #EEF2F7;
+  --surface-2: #F6F8FB;
+  --surface-3: #FAFCFF;
   --surface-4: #FFFFFF;
   --canvas: var(--surface-1);
   --surface: var(--surface-4);
   --surface-sunken: var(--surface-2);
-  --surface-hover: var(--surface-3);
-  --overlay: rgba(16, 24, 32, 0.45);
+  --surface-hover: #F2F6FC;
+  --overlay: rgba(15, 28, 46, 0.48);
 
-  /* ---- 文字 ---- */
-  --text: #182635;
-  --text-secondary: #4B5E70;
-  --text-tertiary: #5F6F80;
+  /* ---- 文字（正文对比度均 ≥ 7:1，辅助文字 ≥ 4.5:1） ---- */
+  --text: #0F1E2E;
+  --text-secondary: #475A6E;
+  --text-tertiary: #64748B;
   --text-on-accent: #FFFFFF;
 
-  /* ---- 主色 ---- */
-  --primary: #1E6EE6;
-  --primary-hover: #1759C4;
-  --primary-active: #1247A0;
-  /* 侧栏选中项等「主色文字 + 浅蓝底」的场景统一使用更深的蓝，保证文字对比度。 */
-  --primary-text: #1759C4;
-  --primary-soft: #EAF2FD;
-  --primary-border: transparent;
+  /* ---- 主色（交警指挥专业蓝） ---- */
+  --primary: #1B64DF;
+  --primary-hover: #1553BE;
+  --primary-active: #10429A;
+  --primary-text: #1553BE;
+  --primary-soft: #EBF3FF;
+  --primary-border: #B8D2FA;
+  --primary-glow: rgba(27, 100, 223, 0.16);
 
-  /* ---- 语义色（对比度均 ≥ 4.5:1，正文可直接使用） ---- */
-  --ok: #127A3D;
-  --ok-soft: #E7F6EC;
-  --ok-border: transparent;
+  /* ---- 语义色（对比度均 ≥ 4.5:1，带清晰柔和边框） ---- */
+  --ok: #10753A;
+  --ok-soft: #E8F7EE;
+  --ok-border: #B8E4C8;
   --warn: #9A5B00;
-  --warn-soft: #FFF4E0;
-  --warn-border: transparent;
-  --danger: #B3261E;
-  --danger-soft: #FDECEA;
-  --danger-border: transparent;
-  --info: #17559E;
-  --info-soft: #E9F2FC;
-  --info-border: transparent;
-  --neutral: #546371;
-  --neutral-soft: #EEF1F4;
-  --neutral-border: transparent;
-  --accent: #1E6EE6;
-  --accent-soft: #EAF2FD;
+  --warn-soft: #FFF5E2;
+  --warn-border: #F5D8A0;
+  --danger: #B8251E;
+  --danger-soft: #FDECEB;
+  --danger-border: #F5C3BF;
+  --info: #16559E;
+  --info-soft: #EAF3FD;
+  --info-border: #BCD8F7;
+  --neutral: #4E5E6E;
+  --neutral-soft: #EDF1F6;
+  --neutral-border: #D5DFE9;
+  --accent: #1B64DF;
+  --accent-soft: #EBF3FF;
 
-  /* ---- 分隔线与边框 ---- */
-  --separator: transparent;
-  --border: transparent;
-  --border-strong: transparent;
-  /* 功能标记不是容器线框：进度、刻度、分隔符与状态提示单独保持可识别。 */
-  --marker: #C9D1DA;
-  --accent-marker: #B9D3FA;
+  /* ---- 分隔线与边框（微对比毛细线，清晰界定信息区块） ---- */
+  --separator: #E4EBF3;
+  --border: #DCE4EE;
+  --border-strong: #C5D1E0;
+  --marker: #C2CDD9;
+  --accent-marker: #8BB6F8;
 
   /* ---- 间距（4 / 8 / 12 / 16 / 24 / 32） ---- */
   --sp-1: 4px;
@@ -66,15 +65,18 @@
   --sp-6: 32px;
 
   /* ---- 圆角 ---- */
-  --radius-control: 6px;
+  --radius-control: 8px;
   --radius-panel: 12px;
   --radius-pill: 999px;
 
-  /* ---- 阴影（只给浮层用，页面内容不加阴影） ---- */
-  --shadow-overlay: 0 16px 40px rgba(16, 24, 32, 0.18), 0 2px 8px rgba(16, 24, 32, 0.08);
-  --shadow-pop: 0 6px 16px rgba(28, 62, 94, 0.08);
-  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px rgba(23, 89, 196, 0.36);
-  --focus-ring-input: 0 0 0 2px #FFFFFF, 0 0 0 5px rgba(18, 71, 160, 0.6);
+  /* ---- 阴影（精细多层层次，浮层与交互卡片分层清晰） ---- */
+  --shadow-topbar: 0 1px 3px rgba(15, 30, 46, 0.05), 0 1px 0 rgba(15, 30, 46, 0.04);
+  --shadow-card: 0 1px 3px rgba(15, 30, 46, 0.04), 0 1px 2px rgba(15, 30, 46, 0.02);
+  --shadow-card-hover: 0 8px 24px rgba(15, 30, 46, 0.08), 0 2px 6px rgba(27, 100, 223, 0.06);
+  --shadow-overlay: 0 20px 48px rgba(15, 28, 46, 0.2), 0 4px 12px rgba(15, 28, 46, 0.08);
+  --shadow-pop: 0 6px 18px rgba(21, 56, 98, 0.1), 0 2px 4px rgba(15, 30, 46, 0.04);
+  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px rgba(27, 100, 223, 0.38);
+  --focus-ring-input: 0 0 0 2px #FFFFFF, 0 0 0 4px rgba(27, 100, 223, 0.45);
 
   /* ---- 字号 ---- */
   --fs-11: 12px;
@@ -92,20 +94,17 @@
   --lh-loose: 1.75;
 
   /* ---- 尺寸 ---- */
-  --row-h: 40px;
-  --control-h: 32px;
-  --topbar-h: 56px;
-  --sidebar-w: 216px;
-  /* 侧栏 rail / 抽屉尺寸：--sidebar-w 保留给旧规则兼容 */
-  --sidebar-w-expanded: 216px;
+  --row-h: 44px;
+  --control-h: 34px;
+  --topbar-h: 58px;
+  --sidebar-w: 220px;
+  --sidebar-w-expanded: 220px;
   --sidebar-w-collapsed: 68px;
   --sidebar-drawer-w: 280px;
   --sidebar-drawer-max: 86vw;
   --sidebar-overlay-z: 70;
   --sidebar-badge-size: 18px;
-  /* 收起态图标居中用的左右内边距：
-     rail 宽 68px − 1px 右边框 − 2×12px 侧栏内边距 = 43px 内容宽，图标 16px → 左右各 13.5px。
-     用 padding 而不是 justify-content:center —— padding 可过渡，能跟着宽度一起收窄。 */
+  /* 收起态图标居中用的左右内边距（可过渡，随宽度平滑收窄） */
   --sidebar-rail-pad: 13.5px;
   --content-max: 1440px;
 
@@ -114,23 +113,23 @@
                "Source Han Sans SC", "Noto Sans CJK SC", -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Cascadia Mono", Consolas, "Liberation Mono", "Courier New", monospace;
 
-  /* ---- 动效 ---- */
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --dur-fast: 140ms;
-  --dur-normal: 200ms;
+  /* ---- 动效曲线与时序 ---- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-normal: 240ms;
+  --dur-slow: 380ms;
 
-  /* ---- 侧栏展开 / 收起时序 ----
-     展开：宽度 360ms 立即开始，分组标题延后 80ms，菜单文字按 --nav-index 逐项再错开 35ms。
-     收起：文字先用 150ms 淡出，宽度才用 320ms 收窄（合计 470ms）。
-     位移统一 8px，方向朝主内容区（收起时文字向右滑出）。 */
-  --sidebar-expand-dur: 360ms;
-  --sidebar-collapse-dur: 320ms;
-  --sidebar-label-out-dur: 150ms;
-  --sidebar-label-in-delay: 80ms;
-  --sidebar-item-stagger: 35ms;
+  /* ---- 侧栏展开 / 收起时序 ---- */
+  --sidebar-expand-dur: 340ms;
+  --sidebar-collapse-dur: 300ms;
+  --sidebar-label-out-dur: 140ms;
+  --sidebar-label-in-delay: 75ms;
+  --sidebar-item-stagger: 30ms;
   --sidebar-text-shift: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 0ms; --dur-normal: 0ms; }
+  :root { --dur-fast: 0ms; --dur-normal: 0ms; --dur-slow: 0ms; }
 }

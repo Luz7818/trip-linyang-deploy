@@ -1,10 +1,11 @@
 /*
  * 溧阳交警 TRIP 落地项目 · 前端运行配置
  * ---------------------------------------------------------------------------
- * ★ 这是运维唯一需要修改的文件。纯常量，无依赖，无构建，双击即可编辑。
+ * ★ 这是运维与联调唯一需要修改的文件。纯常量，无依赖，无构建，双击即可编辑。
  *
  * 切换真实数据源：把下面的 dataSource 从 "mock" 改成 "live"，页面代码零改动。
- * 其余项（超时 / 重试 / 轮询 / 开关）一般无需调整。
+ * 支持按模块灰度切换（endpoints.moduleOverrides），例如先接 capture 真实控制面、
+ * 其余模块继续使用模拟数据。
  *
  * 演示用 URL 覆盖（不改本文件也能临时验证）：
  *   index.html?source=live              临时切到真实后端
@@ -25,6 +26,20 @@
     /* 真实后端地址（仅 dataSource='live' 时使用）。与现有本地决策看板 8787 不冲突。 */
     baseUrl: 'http://127.0.0.1:8788',
 
+    /* 接口层请求与映射配置（接入真实后端部署时按需调整） */
+    endpoints: {
+      /* 反向代理路径前缀，例如 '/trip-api'；直连时留空 */
+      apiPrefix: '',
+      /* 请求体字段命名风格：'camel'（默认）或 'snake'（后端要求下划线时启用） */
+      requestCase: 'camel',
+      /* 响应字段归一化策略：'auto'（自动兼容 snake_case 与 camelCase）| 'passthrough' */
+      responseMapping: 'auto',
+      /* 自定义附加请求头（如接入统一认证网关时补充 Authorization / X-Tenant-Id） */
+      customHeaders: {},
+      /* 模块级数据源灰度覆盖，例如 { capture: 'live', runtime: 'live' } */
+      moduleOverrides: {}
+    },
+
     /* 超时（毫秒） */
     timeout: { get: 10000, post: 15000, image: 20000, export: 30000 },
 
@@ -38,7 +53,6 @@
     /* 轮询间隔（毫秒） */
     poll: {
       events: 10000, eventDetail: 5000, system: 30000, cameras: 30000, agent: 2000,
-      /* 新增：截图任务中心 / 运行控制 / 流水线总览 */
       capture: 5000, runtime: 10000, pipeline: 15000
     },
 
@@ -48,9 +62,15 @@
       planExport: true,      // 方案导出 CSV / JSON
       faultInjection: true,  // 系统状态页的故障注入演示
       soundAlert: false,     // 新事件提示音（默认关闭）
-      /* 自动注入 K/R/L 扩展契约模块（js/api/modules/{capture,runtime,pipeline}.js）。
-         页面若已用 <script> 显式引入同名模块则不会重复注入；设为 false 可完全关闭。 */
       autoLoadApiModules: true
+    },
+
+    /* 动效配置（尊重系统 prefers-reduced-motion 设置） */
+    motion: {
+      enabled: true,
+      pageTransitionMs: 220,
+      staggerMs: 32,
+      countUpMs: 420
     },
 
     /* 界面 */
@@ -73,9 +93,6 @@
       var fault = params.get('fault');
       var faultFor = params.get('faultFor');
       if (fault) {
-        /* 作用域：默认整站（'*'）。AGENT_UNAVAILABLE 默认只注入到 agent.* ——
-           验证 5001 降级时事件接口仍要可用，否则「只读研判摘要」无数据可读。
-           也可用 ?fault=XXX&faultFor=events 手动限定到某个模块。 */
         var scope = faultFor || (fault === 'AGENT_UNAVAILABLE' ? 'agent' : '');
         if (scope) {
           CONFIG.mock.faultInjection = {};

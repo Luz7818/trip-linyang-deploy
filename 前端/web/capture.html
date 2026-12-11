@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="assets/css/layout.css">
 <link rel="stylesheet" href="assets/css/components.css">
 <link rel="stylesheet" href="assets/css/pages.css">
+<link rel="stylesheet" href="assets/css/polish.css">
+  <link rel="stylesheet" href="assets/css/linear-subpages.css">
 <script src="js/core/sidebarState.js"></script>
 </head>
 <body data-page="capture">
@@ -19,7 +21,7 @@
   <header class="app-topbar">
     <div class="app-topbar__brand">
       <span class="app-topbar__logo" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <svg class="icon" data-icon="shield" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       </span>
       <div class="app-topbar__names">
         <div class="app-topbar__title">溧阳交警 · TRIP 路网安全智能体</div>
@@ -30,15 +32,15 @@
     <div class="app-topbar__status" id="topbar-health" aria-live="polite"></div>
     <div class="app-topbar__meta" id="topbar-meta"></div>
     <div class="app-topbar__source" id="topbar-source"></div>
-    <button type="button" class="icon-btn app-topbar__refresh" id="topbar-refresh" aria-label="刷新当前页面" title="刷新">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+    <button type="button" class="icon-btn app-topbar__refresh" id="topbar-refresh" aria-label="刷新当前页面" data-tooltip="刷新">
+      <svg class="icon" data-icon="refresh" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
     </button>
   </header>
 
   <div class="app-body">
     <nav class="app-sidebar" id="app-nav" aria-label="主导航">
         <!-- 静态预渲染导航（tools/prerender-nav.js 生成）：首帧即有菜单，避免换页时侧栏空白闪烁。 -->
-        <div class="app-sidebar__group" data-nav-group="main"><div class="app-sidebar__label">主流程</div><a class="nav-item" href="index.html" aria-label="总览" title="总览" data-nav-key="index"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 14 16 10"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg><span class="nav-item__text" style="--nav-index:0">总览</span></a><a class="nav-item is-active" href="capture.html" aria-current="page" aria-label="截图" title="截图" data-nav-key="capture"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg><span class="nav-item__text" style="--nav-index:1">截图</span></a><a class="nav-item" href="system.html#sync" aria-label="同步" title="同步" data-nav-key="sync"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg><span class="nav-item__text" style="--nav-index:2">同步</span></a><a class="nav-item" href="events.html#recognition" aria-label="YOLO 识别" title="YOLO 识别" data-nav-key="recognition"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span class="nav-item__text" style="--nav-index:3">YOLO 识别</span></a><a class="nav-item" href="events.html#analysis" aria-label="大模型分析" title="大模型分析" data-nav-key="analysis"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg><span class="nav-item__text" style="--nav-index:4">大模型分析</span></a><a class="nav-item" href="events.html#validation" aria-label="仿真与 ToT" title="仿真与 ToT" data-nav-key="validation"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><span class="nav-item__text" style="--nav-index:5">仿真与 ToT</span></a><a class="nav-item" href="plans.html" aria-label="建议" title="建议" data-nav-key="plans"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg><span class="nav-item__text" style="--nav-index:6">建议</span></a></div><div class="app-sidebar__group" data-nav-group="resource"><div class="app-sidebar__label">资源</div><a class="nav-item" href="events.html" aria-label="事件中心" title="事件中心" data-nav-key="events"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span class="nav-item__text" style="--nav-index:0">事件中心</span><span class="nav-item__count" data-nav-count="events" hidden></span></a><a class="nav-item" href="cameras.html" aria-label="通道与桩号" title="通道与桩号" data-nav-key="cameras"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"></path></svg><span class="nav-item__text" style="--nav-index:1">通道与桩号</span></a><a class="nav-item" href="agent.html" aria-label="智能体" title="智能体" data-nav-key="agent"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg><span class="nav-item__text" style="--nav-index:2">智能体</span></a><a class="nav-item" href="system.html" aria-label="系统" title="系统" data-nav-key="system"><svg class="icon nav-item__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><span class="nav-item__text" style="--nav-index:3">系统</span></a></div><button type="button" class="app-sidebar__toggle" data-sidebar-toggle="" aria-controls="app-nav" aria-expanded="true" aria-label="收起导航" title="收起导航"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg><span class="app-sidebar__toggle-text">收起导航</span></button>
+        <div class="app-sidebar__group" data-nav-group="main"><div class="app-sidebar__label">主流程</div><a class="nav-item" href="index.html" aria-label="总览" data-tooltip="总览" data-nav-key="index"><svg class="icon nav-item__icon" data-icon="gauge" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 14 16 10"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg><span class="nav-item__text" style="--nav-index:0">总览</span></a><a class="nav-item is-active" href="capture.html" aria-current="page" aria-label="截图" data-tooltip="截图" data-nav-key="capture"><svg class="icon nav-item__icon" data-icon="camera" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg><span class="nav-item__text" style="--nav-index:1">截图</span></a><a class="nav-item" href="system.html#sync" aria-label="同步" data-tooltip="同步" data-nav-key="sync"><svg class="icon nav-item__icon" data-icon="refresh" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg><span class="nav-item__text" style="--nav-index:2">同步</span></a><a class="nav-item" href="events.html#recognition" aria-label="YOLO 识别" data-tooltip="YOLO 识别" data-nav-key="recognition"><svg class="icon nav-item__icon" data-icon="eye" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span class="nav-item__text" style="--nav-index:3">YOLO 识别</span></a><a class="nav-item" href="events.html#analysis" aria-label="大模型分析" data-tooltip="大模型分析" data-nav-key="analysis"><svg class="icon nav-item__icon" data-icon="send" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg><span class="nav-item__text" style="--nav-index:4">大模型分析</span></a><a class="nav-item" href="events.html#validation" aria-label="仿真与 ToT" data-tooltip="仿真与 ToT" data-nav-key="validation"><svg class="icon nav-item__icon" data-icon="activity" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><span class="nav-item__text" style="--nav-index:5">仿真与 ToT</span></a><a class="nav-item" href="plans.html" aria-label="建议" data-tooltip="建议" data-nav-key="plans"><svg class="icon nav-item__icon" data-icon="file" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg><span class="nav-item__text" style="--nav-index:6">建议</span></a></div><div class="app-sidebar__group" data-nav-group="resource"><div class="app-sidebar__label">资源</div><a class="nav-item" href="events.html" aria-label="事件中心" data-tooltip="事件中心" data-nav-key="events"><svg class="icon nav-item__icon" data-icon="alert" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span class="nav-item__text" style="--nav-index:0">事件中心</span><span class="nav-item__count" data-nav-count="events" hidden></span></a><a class="nav-item" href="cameras.html" aria-label="通道与桩号" data-tooltip="通道与桩号" data-nav-key="cameras"><svg class="icon nav-item__icon" data-icon="pin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 17v5"></path><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"></path></svg><span class="nav-item__text" style="--nav-index:1">通道与桩号</span></a><a class="nav-item" href="agent.html" aria-label="智能体" data-tooltip="智能体" data-nav-key="agent"><svg class="icon nav-item__icon" data-icon="send" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg><span class="nav-item__text" style="--nav-index:2">智能体</span></a><a class="nav-item" href="system.html" aria-label="系统" data-tooltip="系统" data-nav-key="system"><svg class="icon nav-item__icon" data-icon="shield" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><span class="nav-item__text" style="--nav-index:3">系统</span></a></div><button type="button" class="app-sidebar__toggle" data-sidebar-toggle="" aria-controls="app-nav" aria-expanded="true" aria-label="收起导航" data-tooltip="收起导航"><svg class="icon" data-icon="sidebar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg><span class="app-sidebar__toggle-text">收起导航</span></button>
       </nav>
 
     <main class="app-main" id="main">
@@ -46,41 +48,57 @@
         <div class="page__head">
           <div class="page__titles">
             <h1 class="page__title">截图任务中心</h1>
-            <p class="page__desc">按通道绑定截图区域：选通道 → 选区域/目录 → 校验 → 试拍确认 → 启动。任务表与通道覆盖视图使用同一统计源；进程状态与产物新鲜度分开展示。</p>
+            <div class="sub-info-wrap">
+              <button type="button" class="sub-info-btn" data-sub-info="cap-info-pop" aria-expanded="false">
+                <span class="sub-info-btn__dot" aria-hidden="true"></span>操作流程与门禁说明 ⓘ
+              </button>
+              <div class="sub-info-pop" id="cap-info-pop" hidden>
+                <div class="sub-info-pop__steps">
+                  <span class="sub-info-pop__step"><span class="sub-info-pop__no">1</span>选通道</span><span class="sub-info-pop__arrow">→</span>
+                  <span class="sub-info-pop__step"><span class="sub-info-pop__no">2</span>选区域/目录</span><span class="sub-info-pop__arrow">→</span>
+                  <span class="sub-info-pop__step"><span class="sub-info-pop__no">3</span>校验</span><span class="sub-info-pop__arrow">→</span>
+                  <span class="sub-info-pop__step"><span class="sub-info-pop__no">4</span>试拍确认</span><span class="sub-info-pop__arrow">→</span>
+                  <span class="sub-info-pop__step"><span class="sub-info-pop__no">5</span>启动</span>
+                </div>
+                启动前必须完成单路试拍并由值班员确认「画面—桩号—侧别—方向—目录」一致，试拍失败不得启动连续任务。任务表与通道覆盖使用同一统计源，进程状态与产物新鲜度分开展示。
+              </div>
+            </div>
+            <p class="page__desc">按通道绑定截图区域：选通道 → 选区域/目录 → 校验 → 试拍确认 → 启动。</p>
           </div>
           <div class="page__actions">
-            <a class="btn btn--ghost" href="cameras.html">通道与桩号</a>
-            <button type="button" class="btn btn--primary" id="cap-new">新建截图任务</button>
+            <a class="btn btn--ghost" href="cameras.html"><svg class="icon" data-icon="pin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>通道与桩号</a>
+            <button type="button" class="btn btn--primary" id="cap-new"><svg class="icon" data-icon="plus" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新建截图任务</button>
           </div>
         </div>
 
         <div class="page__section" id="cap-metrics" aria-live="polite"></div>
 
         <div class="page__section">
-          <h2 class="page__section-title"><span>主流程</span><span class="muted">试拍失败不得启动连续任务</span></h2>
-          <div class="capture-flow" id="cap-flow"></div>
+          <div class="sub-deck" data-sub-deck="capture">
+            <div class="sub-deck__head">
+              <div class="sub-seg" role="tablist" aria-label="截图工作台视图">
+                <button type="button" class="sub-seg__btn is-active" role="tab" data-deck-tab="tasks" aria-selected="true">截图任务</button>
+                <button type="button" class="sub-seg__btn" role="tab" data-deck-tab="channels" aria-selected="false">通道覆盖</button>
+                <button type="button" class="sub-seg__btn" role="tab" data-deck-tab="ready" aria-selected="false">全链路就绪</button>
+              </div>
+              <div class="sub-deck__meta">
+                <span class="muted" id="cap-asof"></span>
+              </div>
+            </div>
+            <div class="sub-deck__body sub-deck__body--flush">
+              <div class="sub-deck-panel" data-deck-panel="tasks">
+                <div id="cap-tasks" aria-live="polite"></div>
+              </div>
+              <div class="sub-deck-panel" data-deck-panel="channels" hidden style="padding:14px 16px 16px;">
+                <div id="cap-channels" aria-live="polite"></div>
+              </div>
+              <div class="sub-deck-panel" data-deck-panel="ready" hidden style="padding:14px 16px 16px;">
+                <div id="cap-ready"></div>
+              </div>
+            </div>
+          </div>
         </div>
-
-        <div class="page__section">
-          <h2 class="page__section-title">
-            <span>截图任务</span>
-            <span class="muted" id="cap-asof"></span>
-          </h2>
-          <div id="cap-tasks" aria-live="polite"></div>
-        </div>
-
-        <div class="page__section">
-          <h2 class="page__section-title">
-            <span>通道覆盖</span>
-            <span class="muted">与任务表同一统计源；未绑定 / 重复绑定 / 失效绑定分别标识</span>
-          </h2>
-          <div id="cap-channels" aria-live="polite"></div>
-        </div>
-
-        <div class="page__section">
-          <h2 class="page__section-title"><span>全链路就绪</span></h2>
-          <div id="cap-ready"></div>
-        </div>
+        <div class="capture-flow" id="cap-flow" hidden></div>
       </div>
     </main>
   </div>
@@ -96,6 +114,7 @@
 <script defer src="js/core/store.js"></script>
 <script defer src="js/core/ui.js"></script>
 <script defer src="js/api/derive.js"></script>
+<script defer src="js/api/mappers.js"></script>
 <script defer src="js/api/modules/system.js"></script>
 <script defer src="js/api/modules/events.js"></script>
 <script defer src="js/api/modules/cameras.js"></script>
@@ -138,6 +157,7 @@
 <script defer src="js/api/adapters/httpAdapter.js"></script>
 <script defer src="js/api/index.js"></script>
 <script defer src="js/pages/shared.js"></script>
+<script defer src="js/pages/subpage-ux.js"></script>
 <script defer src="js/pages/capture.js"></script>
 </body>
 </html>

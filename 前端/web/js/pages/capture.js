@@ -233,56 +233,313 @@
    *   第二区 —— 通道、区域、输出目录、最近图片、进度、失败原因，按 2~4 栏自适应
    * 桌面端不依赖横向滚动；窄屏退化为单列卡片，功能全部保留。
    */
-  function taskCard(t) {
+  var taskView = {
+    status: 'all',
+    side: '',
+    q: '',
+    page: 1,
+    pageSize: 10,
+    drawerTaskId: null,
+    drawerRef: null
+  };
+
+  function taskMatches(t) {
+    var st = taskView.status;
+    var p = t.progress || {};
+    if (st === 'running' && t.state !== 'running') { return false; }
+    if (st === 'stale' && !(t.state === 'running' && p.health === 'stale')) { return false; }
+    if (st === 'failed' && t.state !== 'failed') { return false; }
+    if (st === 'paused' && t.state !== 'paused') { return false; }
+    if (st === 'idle' && (t.state === 'running' || t.state === 'failed' || t.state === 'paused')) { return false; }
+
+    if (taskView.side) {
+      var chSide = (t.channel && t.channel.cameraSide) || '';
+      if (chSide.indexOf(taskView.side) === -1) { return false; }
+    }
+    if (taskView.q) {
+      var kw = taskView.q.toLowerCase();
+      var ch = t.channel || {};
+      var hay = [
+        t.name, t.taskId, t.channelFolder, ch.stake, ch.cameraSide,
+        ch.travelDirection, t.lastError && t.lastError.message
+      ].join(' ').toLowerCase();
+      if (hay.indexOf(kw) === -1) { return false; }
+    }
+    return true;
+  }
+
+  function compactActions(t) {
+    var a = t.actions || {};
+    var trial = t.trial || { ok: false, reason: '尚未试拍' };
+    var fk = function (act) { return ' data-focus-key="cap-' + esc(t.taskId) + '-' + act + '"'; };
+    var h = '<div class="cap-row__ops">';
+    h += '<button type="button" class="btn btn--sm btn--ghost" data-act="once" data-task="' + esc(t.taskId) +
+      '"' + fk('once') + '>试拍</button>';
+    if (a.canStart) {
+      h += '<button type="button" class="btn btn--sm btn--primary" data-act="start" data-task="' + esc(t.taskId) +
+        '" data-version="' + esc(t.version) + '"' + fk('start') +
+        (trial.ok ? '' : ' disabled aria-disabled="true" title="' + esc(trial.reason) + '"') + '>启动</button>';
+    } else if (a.canPause) {
+      h += '<button type="button" class="btn btn--sm btn--ghost" data-act="pause" data-task="' + esc(t.taskId) +
+        '" data-version="' + esc(t.version) + '"' + fk('pause') + '>暂停</button>';
+    }
+    if (a.canStop) {
+      h += '<button type="button" class="btn btn--sm btn--ghost" data-act="stop" data-task="' + esc(t.taskId) +
+        '" data-version="' + esc(t.version) + '"' + fk('stop') + '>停止</button>';
+    }
+    h += '<button type="button" class="btn btn--sm btn--ghost" data-act="detail" data-task="' + esc(t.taskId) +
+      '"' + fk('detail') + '>详情</button>';
+    h += '</div>';
+    return h;
+  }
+
+  function taskRowHtml(t) {
     var ch = t.channel || {};
     var p = t.progress || {};
     var img = t.latestCapture;
+    var rowCls = 'cap-row--' + esc(t.state || 'not_started');
+    if (t.state === 'running' && p.health === 'stale') { rowCls = 'cap-row--stale'; }
+    var lastTime = (img && img.capturedAt) || p.lastCaptureAt || F.DASH;
+    if (lastTime && lastTime.length > 11 && lastTime.indexOf(' ') > 0) {
+      lastTime = lastTime.split(' ')[1];
+    }
+    var errLine = '';
+    if (t.lastError) {
+      errLine = '<div class="cap-row__err" title="' + esc(t.lastError.message + '：' + (t.lastError.detail || '')) + '">' +
+        esc(t.lastError.message || '执行失败') + '（' + esc(t.lastError.code || '') + '）</div>';
+    } else if (p.health === 'stale' && p.healthReason) {
+      errLine = '<div class="cap-row__sub text-warn" title="' + esc(p.healthReason) + '">' + esc(p.healthReason) + '</div>';
+    }
 
-    var h = '<article class="task-card" data-task-row="' + esc(t.taskId) + '" data-fx="1">' +
-      '<header class="task-card__head">' +
-        '<div class="task-card__title">' +
-          '<span class="task-card__name">' + esc(t.name) + '</span>' +
-          '<span class="task-card__id mono">' + esc(t.taskId) + '</span>' +
-          '<span class="task-card__badges">' + stateBadge(t) + healthBadge(t) + bindingBadge(t) + '</span>' +
+    return '<tr class="' + rowCls + '" data-task-row="' + esc(t.taskId) + '" data-open-detail="' + esc(t.taskId) + '">' +
+      '<td>' +
+        '<div class="cap-row__main">' +
+          '<span class="cap-row__bar" aria-hidden="true"></span>' +
+          '<div class="cap-row__name">' + esc(t.name) + '</div>' +
+          '<div class="cap-row__id mono">' + esc(t.taskId) + '</div>' +
         '</div>' +
-        '<div class="task-card__actions">' + actionButtons(t) + '</div>' +
-      '</header>' +
-      '<div class="task-card__grid">' +
-        cell('通道', esc(ch.stake || F.DASH) + ' · ' + esc(ch.cameraSide || F.DASH) + ' · ' +
+      '</td>' +
+      '<td>' +
+        '<div class="cap-row__ch">' + esc(ch.stake || F.DASH) + '</div>' +
+        '<div class="cap-row__sub" title="' + esc(t.channelFolder || '') + '">' +
+          esc(ch.cameraSide || F.DASH) + ' · ' + esc(ch.travelDirection || F.DASH) + '</div>' +
+      '</td>' +
+      '<td>' +
+        '<div class="cap-row__badges">' + stateBadge(t) + healthBadge(t) + bindingBadge(t) + '</div>' +
+        errLine +
+      '</td>' +
+      '<td>' +
+        '<div><span class="cap-row__count">' + esc(p.capturedCount === undefined ? 0 : p.capturedCount) + '</span>' +
+        '<span class="cap-row__unit">张 · ' + esc((t.intervalMs || 5000) / 1000) + 's</span></div>' +
+        '<div class="cap-row__sub">最近 ' + esc(lastTime) + '</div>' +
+      '</td>' +
+      '<td class="is-right">' + compactActions(t) + '</td>' +
+    '</tr>';
+  }
+
+  function taskDetailBodyHtml(t) {
+    var ch = t.channel || {};
+    var p = t.progress || {};
+    var img = t.latestCapture;
+    var h = '<div class="cap-drawer-badges">' + stateBadge(t) + healthBadge(t) + bindingBadge(t) + '</div>' +
+      '<div class="cap-drawer-actions">' + actionButtons(t) + '</div>' +
+      '<div class="cap-drawer-grid">' +
+        cell('绑定通道', esc(ch.stake || F.DASH) + ' · ' + esc(ch.cameraSide || F.DASH) + ' · ' +
           esc(ch.travelDirection || F.DASH) + '<div class="task-card__sub">' + ellipsis(t.channelFolder, 'mono') + '</div>') +
-        cell('区域', regionThumb(t.region)) +
-        cell('输出目录', ellipsis(t.outputRoot, 'mono') + '<div class="task-card__sub">' +
-          '子目录 ' + ellipsis(t.outputSubdir, 'mono') + '（服务端派生，不可手改）</div>') +
-        cell('间隔', esc((t.intervalMs || 5000) / 1000) + ' 秒<div class="task-card__sub">当前链路固定 5 秒</div>') +
+        cell('截图区域', regionThumb(t.region)) +
+        '<div class="task-card__cell cap-drawer-full"><div class="task-card__k">输出目录</div><div class="task-card__val">' +
+          ellipsis(t.outputRoot, 'mono') + '<div class="task-card__sub">子目录 ' +
+          ellipsis(t.outputSubdir, 'mono') + '（服务端派生，不可手改）</div></div></div>' +
+        cell('采集间隔', esc((t.intervalMs || 5000) / 1000) + ' 秒<div class="task-card__sub">当前链路固定 5 秒</div>') +
         cell('最近图片', img
           ? esc(img.capturedAt || F.DASH) + '<div class="task-card__sub">' + ellipsis(img.fileName, 'mono') + '</div>' +
             (img.simulated ? '<div class="task-card__sub">' + ui.badge('unknown', {
-              text: '示例图片（mock 模拟，非真实屏幕读取）', tone: 'neutral', icon: 'info' }) + '</div>' : '')
+              text: '示例图片（mock 模拟）', tone: 'neutral', icon: 'info' }) + '</div>' : '')
           : '<span class="muted">尚无截图</span>') +
-        cell('进度', '已截图 ' + esc(p.capturedCount === undefined ? 0 : p.capturedCount) + ' 张' +
+        '<div class="task-card__cell cap-drawer-full"><div class="task-card__k">运行进度</div><div class="task-card__val">' +
+          '已截图 <strong>' + esc(p.capturedCount === undefined ? 0 : p.capturedCount) + '</strong> 张' +
           '<div class="task-card__sub">最近 ' + esc(p.lastCaptureAt || F.DASH) +
           (p.nextCaptureAt ? ' · 下次 ' + esc(p.nextCaptureAt) : '') + '</div>' +
           '<div class="task-card__sub">进度未知（连续任务不给百分比）· 滞后阈值 ' +
           esc((p.staleThresholdMs || 15000) / 1000) + ' 秒</div>' +
-          (p.health === 'stale' ? '<div class="task-card__sub text-warn">' + esc(p.healthReason || '') + '</div>' : '')) +
+          (p.health === 'stale' ? '<div class="task-card__sub text-warn">' + esc(p.healthReason || '') + '</div>' : '') +
+        '</div></div>' +
         (t.lastError
-          ? cell('失败原因', '<span class="text-danger">' + esc(t.lastError.message || '') + '（' +
-            esc(t.lastError.code) + '）</span><div class="task-card__sub">' +
-            ellipsis(t.lastError.detail || '') + '</div>' +
-            '<div class="task-card__sub">失败时间 ' + esc(t.lastError.at || F.DASH) +
-            (t.endReason ? ' · 结束原因 ' + esc(t.endReason) : '') + '</div>')
+          ? '<div class="task-card__cell cap-drawer-full"><div class="task-card__k">失败原因</div><div class="task-card__val">' +
+              '<span class="text-danger">' + esc(t.lastError.message || '') + '（' + esc(t.lastError.code) + '）</span>' +
+              '<div class="task-card__sub">' + ellipsis(t.lastError.detail || '') + '</div>' +
+              '<div class="task-card__sub">失败时间 ' + esc(t.lastError.at || F.DASH) +
+              (t.endReason ? ' · 结束原因 ' + esc(t.endReason) : '') + '</div></div></div>'
           : '') +
-      '</div>' +
-    '</article>';
+      '</div>';
     return h;
   }
 
+  function openTaskDrawer(taskId) {
+    var t = findTask(taskId);
+    if (!t) { return; }
+    taskView.drawerTaskId = taskId;
+    var ch = t.channel || {};
+    var sub = t.taskId + ' · ' + (ch.stake || F.DASH) + ' · ' + (ch.cameraSide || '');
+    var d = ui.drawer({
+      title: t.name,
+      subtitle: sub,
+      width: 540,
+      bodyHtml: taskDetailBodyHtml(t),
+      onClose: function () {
+        taskView.drawerTaskId = null;
+        taskView.drawerRef = null;
+      }
+    });
+    taskView.drawerRef = d;
+    if (d && d.body) {
+      d.body.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+        if (!btn) { return; }
+        dispatchTaskAction(btn);
+      });
+    }
+  }
+
+  function refreshOpenDrawer() {
+    if (!taskView.drawerTaskId || !taskView.drawerRef || !taskView.drawerRef.body) { return; }
+    var t = findTask(taskView.drawerTaskId);
+    if (!t) {
+      taskView.drawerRef.close();
+      return;
+    }
+    taskView.drawerRef.body.innerHTML = taskDetailBodyHtml(t);
+  }
+
+  function dispatchTaskAction(node) {
+    var act = node.getAttribute('data-act');
+    var taskId = node.getAttribute('data-task');
+    var version = node.getAttribute('data-version');
+    if (act === 'detail') { openTaskDrawer(taskId); }
+    else if (act === 'start') { actStart(taskId, version, node); }
+    else if (act === 'pause') { actPause(taskId, version, node); }
+    else if (act === 'stop') { actStop(taskId, version, node); }
+    else if (act === 'once') { actOnce(taskId, node); }
+    else if (act === 'remove') { actRemove(taskId, version, node); }
+    else if (act === 'logs') { actLogs(taskId); }
+    else if (act === 'edit') {
+      var t = findTask(taskId);
+      if (t) { taskForm(t); }
+    }
+  }
+
   function renderTasks() {
-    var h = '';
-    for (var i = 0; i < store.tasks.length; i++) { h += taskCard(store.tasks[i]); }
-    regions.tasks.innerHTML = h || ui.emptyState({ title: '当前没有截图任务' });
+    var all = store.tasks || [];
+    var cnt = { all: all.length, running: 0, stale: 0, failed: 0, paused: 0, idle: 0 };
+    for (var i = 0; i < all.length; i++) {
+      var ti = all[i];
+      var pi = ti.progress || {};
+      if (ti.state === 'running') {
+        cnt.running++;
+        if (pi.health === 'stale') { cnt.stale++; }
+      } else if (ti.state === 'failed') { cnt.failed++; }
+      else if (ti.state === 'paused') { cnt.paused++; }
+      else { cnt.idle++; }
+    }
+
+    var filtered = [];
+    for (var j = 0; j < all.length; j++) {
+      if (taskMatches(all[j])) { filtered.push(all[j]); }
+    }
+
+    var totalPages = Math.max(1, Math.ceil(filtered.length / taskView.pageSize));
+    if (taskView.page > totalPages) { taskView.page = totalPages; }
+    var startIdx = (taskView.page - 1) * taskView.pageSize;
+    var slice = filtered.slice(startIdx, startIdx + taskView.pageSize);
+
+    var pillDefs = [
+      { key: 'all', label: '全部', n: cnt.all, cls: '' },
+      { key: 'running', label: '运行中', n: cnt.running, cls: '' },
+      { key: 'stale', label: '滞后', n: cnt.stale, cls: cnt.stale ? ' is-warn' : '' },
+      { key: 'failed', label: '失败', n: cnt.failed, cls: cnt.failed ? ' is-danger' : '' },
+      { key: 'paused', label: '暂停', n: cnt.paused, cls: '' },
+      { key: 'idle', label: '未启动', n: cnt.idle, cls: '' }
+    ];
+
+    var pillsHtml = '';
+    for (var k = 0; k < pillDefs.length; k++) {
+      var pd = pillDefs[k];
+      pillsHtml += '<button type="button" class="cap-pill' + pd.cls + (taskView.status === pd.key ? ' is-active' : '') +
+        '" data-cap-status="' + pd.key + '">' + esc(pd.label) + '<span class="cap-pill__n">' + pd.n + '</span></button>';
+    }
+
+    var toolbar = '<div class="cap-toolbar">' +
+      '<div class="cap-pills" role="group" aria-label="按运行状态筛选">' + pillsHtml + '</div>' +
+      '<div class="cap-filters">' +
+        '<select class="select" id="cap-filter-side" aria-label="按侧别筛选">' +
+          '<option value=""' + (taskView.side === '' ? ' selected' : '') + '>全部侧别</option>' +
+          '<option value="杭州侧"' + (taskView.side === '杭州侧' ? ' selected' : '') + '>杭州侧</option>' +
+          '<option value="南京侧"' + (taskView.side === '南京侧' ? ' selected' : '') + '>南京侧</option>' +
+        '</select>' +
+        '<div class="cap-search-wrap">' +
+          '<span class="cap-search-wrap__ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg></span>' +
+          '<input type="search" class="cap-search" id="cap-filter-q" value="' + esc(taskView.q) + '" placeholder="搜索任务名 / 桩号 / 编号" maxlength="48">' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    var bodyHtml = '';
+    if (!slice.length) {
+      bodyHtml = '<div style="padding:28px 16px;">' + ui.emptyState({
+        title: all.length ? '没有符合筛选条件的截图任务' : '当前没有截图任务',
+        desc: all.length ? '切换状态胶囊或清空搜索关键词查看全部任务。' : '点击右上角「新建截图任务」创建第一路截图绑定。'
+      }) + '</div>';
+    } else {
+      var rows = '';
+      for (var r = 0; r < slice.length; r++) { rows += taskRowHtml(slice[r]); }
+      bodyHtml = '<div class="cap-table-wrap"><table class="cap-table">' +
+        '<thead><tr>' +
+          '<th>任务 / 编号</th>' +
+          '<th>绑定通道</th>' +
+          '<th>状态与健康</th>' +
+          '<th>节拍与产量</th>' +
+          '<th class="is-right">快捷操作（点击行看详情）</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table></div>';
+    }
+
+    var fromN = filtered.length ? (startIdx + 1) : 0;
+    var toN = startIdx + slice.length;
+    var pager = '<div class="cap-pager">' +
+      '<span>显示 ' + fromN + '–' + toN + ' / 共 ' + filtered.length + ' 路（总计 ' + all.length + ' 路）</span>' +
+      '<div class="cap-pager__ctrl">' +
+        '<select class="select" id="cap-page-size" aria-label="每页条数">' +
+          '<option value="10"' + (taskView.pageSize === 10 ? ' selected' : '') + '>10 条/页</option>' +
+          '<option value="20"' + (taskView.pageSize === 20 ? ' selected' : '') + '>20 条/页</option>' +
+          '<option value="50"' + (taskView.pageSize === 50 ? ' selected' : '') + '>50 条/页</option>' +
+        '</select>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-cap-page="prev"' + (taskView.page <= 1 ? ' disabled' : '') + '>上一页</button>' +
+        '<span>' + taskView.page + ' / ' + totalPages + '</span>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-cap-page="next"' + (taskView.page >= totalPages ? ' disabled' : '') + '>下一页</button>' +
+      '</div>' +
+    '</div>';
+
+    /* 保护搜索框输入焦点，避免 5 秒轮询打断打字 */
+    var activeEl = document.activeElement;
+    var restoreSearch = activeEl && activeEl.id === 'cap-filter-q';
+    var selPos = restoreSearch ? activeEl.selectionStart : null;
+
+    regions.tasks.innerHTML = toolbar + bodyHtml + pager;
+
+    if (restoreSearch) {
+      var inp = document.getElementById('cap-filter-q');
+      if (inp) {
+        inp.focus();
+        if (selPos !== null && inp.setSelectionRange) {
+          try { inp.setSelectionRange(selPos, selPos); } catch (e) {}
+        }
+      }
+    }
+
     var asOf = document.getElementById('cap-asof');
     if (asOf) { asOf.textContent = '数据时间 ' + (store.asOf || F.DASH); }
+    refreshOpenDrawer();
   }
 
   /* 通道覆盖视图：与任务表同一统计源（K1 coverage 与 C6 stats 同源） */
@@ -918,18 +1175,45 @@
 
   function bind() {
     page.bindOnce(regions.tasks, 'act', 'click', '[data-act]', function (ev, node) {
-      var act = node.getAttribute('data-act');
-      var taskId = node.getAttribute('data-task');
-      var version = node.getAttribute('data-version');
-      if (act === 'start') { actStart(taskId, version, node); }
-      else if (act === 'pause') { actPause(taskId, version, node); }
-      else if (act === 'stop') { actStop(taskId, version, node); }
-      else if (act === 'once') { actOnce(taskId, node); }
-      else if (act === 'remove') { actRemove(taskId, version, node); }
-      else if (act === 'logs') { actLogs(taskId); }
-      else if (act === 'edit') {
-        var t = findTask(taskId);
-        if (t) { taskForm(t); }
+      ev.stopPropagation();
+      dispatchTaskAction(node);
+    });
+
+    page.bindOnce(regions.tasks, 'rowdetail', 'click', 'tr[data-open-detail]', function (ev, node) {
+      if (ev.target && ev.target.closest && ev.target.closest('button, a, input, select')) { return; }
+      openTaskDrawer(node.getAttribute('data-open-detail'));
+    });
+
+    page.bindOnce(regions.tasks, 'pill', 'click', '[data-cap-status]', function (ev, node) {
+      taskView.status = node.getAttribute('data-cap-status') || 'all';
+      taskView.page = 1;
+      renderTasks();
+    });
+
+    page.bindOnce(regions.tasks, 'pager', 'click', '[data-cap-page]', function (ev, node) {
+      var dir = node.getAttribute('data-cap-page');
+      if (dir === 'prev' && taskView.page > 1) { taskView.page--; renderTasks(); }
+      else if (dir === 'next') { taskView.page++; renderTasks(); }
+    });
+
+    regions.tasks.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'cap-filter-q') {
+        taskView.q = ev.target.value || '';
+        taskView.page = 1;
+        renderTasks();
+      }
+    });
+
+    regions.tasks.addEventListener('change', function (ev) {
+      if (!ev.target) { return; }
+      if (ev.target.id === 'cap-filter-side') {
+        taskView.side = ev.target.value || '';
+        taskView.page = 1;
+        renderTasks();
+      } else if (ev.target.id === 'cap-page-size') {
+        taskView.pageSize = parseInt(ev.target.value, 10) || 10;
+        taskView.page = 1;
+        renderTasks();
       }
     });
 
