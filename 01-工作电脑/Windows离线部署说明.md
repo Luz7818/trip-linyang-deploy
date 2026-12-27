@@ -6,7 +6,7 @@
 
 | 组件 | 状态 | 位置 / 说明 |
 | --- | --- | --- |
-| Python 3.13.17 (64 位嵌入式版) | **已内置** | `runtime\python\`，含 `vcruntime140.dll` / `vcruntime140_1.dll` / `vcomp140.dll` 及完整标准库（本地决策看板、三球机分组脚本仅依赖标准库）；另在 `Lib\site-packages` 预装 dxcam、opencv-python-headless、numpy、comtypes、Pillow（约 178 MB），供前端控制面的 DXcam 实时视频流使用，清单见 `runtime\README.txt` |
+| Python 3.13.17 (64 位嵌入式版) | **已内置** | `runtime\python\`，含 `vcruntime140.dll` / `vcruntime140_1.dll` / `vcomp140.dll` / `msvcp140.dll` / `msvcp140_1.dll` / `concrt140.dll` 及完整标准库（本地决策看板、三球机分组脚本仅依赖标准库）；另在 `Lib\site-packages` 预装 dxcam、opencv-python-headless、numpy、comtypes、Pillow（约 178 MB），供前端控制面的 DXcam 实时视频流使用，清单见 `runtime\README.txt` |
 | WinSCP 6.7.2 便携版 | **已内置** | `runtime\winscp\`，含 `WinSCP.exe` 与 `WinSCP.com`，免安装使用 |
 | PowerShell 5.1 / .NET / WSH / Edge | **系统自带** | Windows 10/11 默认包含，供截图、同步、清理、定时自启与页面浏览使用 |
 | Ollama 与模型 `qwen3.5:4b-q4_K_M` | **需单独离线拷入** | 合计体积约数 GB，无法打入本压缩包；**仅运行 ToT 大模型分析器时需要**，见第 3 节 |

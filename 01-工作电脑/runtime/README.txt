@@ -4,7 +4,8 @@
    - 组件：Python 3.13.17 Windows embeddable package (64-bit, amd64)
    - 来源：https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip
    - SHA-256：9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38
-   - 说明：已内置 vcruntime140.dll、vcruntime140_1.dll、vcomp140.dll 及完整标准库，无需安装或配置 PATH。
+   - 说明：已内置 vcruntime140.dll、vcruntime140_1.dll、vcomp140.dll、msvcp140.dll、msvcp140_1.dll、concrt140.dll
+     及完整标准库，无需安装或配置 PATH。
    - python313._pth 已放开 import site 并加入 Lib\site-packages，用于加载下列预装第三方包。
    - 预装第三方包（Lib\site-packages，供「前端」控制面的 DXcam 实时视频流使用；均为 PyPI 官方轮子，
      轮子 SHA-256 已与 PyPI 核对；已剔除 tests、__pycache__ 与 pip 启动器，合计约 178 MB）：
@@ -23,6 +24,14 @@
    - vcomp140.dll（Microsoft Visual C++ 2015-2022 OpenMP 运行库 14.50.35719.0，取自开发机 System32）：
      供 dxcam 的 numpy 内核扩展加载；全新 Windows 未安装 VC++ Redistributable 时缺少它，加载会弹出系统错误框。
        SHA-256：31af29c03643f8396a6f26bcd601c6369d26493d7d78b714827ab2801bd284c7
+   - msvcp140.dll / msvcp140_1.dll / concrt140.dll（Microsoft Visual C++ 2015-2022 C++ 运行库 14.50.35719.0，
+     取自开发机 64 位 System32，PE 头均为 0x8664）：作为未安装 VC++ Redistributable 环境的兜底一并内置。
+     导入表审计（含延迟加载）与运行期模块枚举显示，当前包内模块均未按名引用这三个文件
+     （numpy 使用 numpy.libs 内自带的改名副本 msvcp140-a4c2229b….dll，cv2.pyd 静态链接运行库），故不影响现有功能；
+     三者自身依赖的 msvcp140.dll / vcruntime140.dll / vcruntime140_1.dll 均已随包内置。
+       SHA-256：msvcp140.dll    def46aa6a8f72f27bafac0c43334419486a4d1dcdb6c479a8ef7034b3e1fa4cb
+       SHA-256：msvcp140_1.dll  2dd670f874562fbdca5b022df1943d70a57ba91fde559280e3a1daebe4db2380
+       SHA-256：concrt140.dll   b2faf3b85b23c840b654e57d5497a0ad31acd02fb01856cad4725a1715d5f78e
    - 重装或升级上述依赖的方法见「前端\DXCAM实时流升级说明.md」（安装命令只允许写在文档里，不得写入 .py）。
 
 2. winscp\
