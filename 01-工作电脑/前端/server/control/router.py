@@ -23,6 +23,15 @@ class RawResponse:
         self.cache = cache
 
 
+class StreamResponse:
+    """流式响应（用于 DXcam 实时监控 MJPEG 视频流）。"""
+
+    def __init__(self, content_type: str, chunks: Any, cache: str = "no-store"):
+        self.content_type = content_type
+        self.chunks = chunks
+        self.cache = cache
+
+
 class ControlPlane:
     def __init__(self, runtime_dir: Path, pc_root: Path, data_root: Path,
                  approved_roots: List[Path], default_output_root: Path):
@@ -115,6 +124,7 @@ class ControlPlane:
         # 不接受任意路径，不得变成任意文件读取。本接口不登记进 35 条契约目录
         # （目录保持 77 条），页面通过 baseUrl 直接作为 <img src> 使用。
         self._add("GET", "/api/capture/images/{imageId}", self._image)
+        self._add("GET", "/api/capture/tasks/{taskId}/stream", self._task_stream)
 
     # ---------------- C6 ----------------
     def _channel_catalog(self, ctx: Ctx, _m: Dict[str, str]) -> Dict[str, Any]:
@@ -155,6 +165,10 @@ class ControlPlane:
         mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}.get(path.suffix.lower(), "application/octet-stream")
         return RawResponse(mime, body)
 
+    def _task_stream(self, ctx: Ctx, m: Dict[str, str]) -> StreamResponse:
+        chunks = self.capture.stream_chunks(ctx, m["taskId"])
+        return StreamResponse("multipart/x-mixed-replace; boundary=frame", chunks)
+
     def _recognition_image(self, ctx: Ctx, m: Dict[str, str]) -> RawResponse:
         path = self.pipeline.annotated_image_path(m["imageId"])
         try:
@@ -174,7 +188,7 @@ class ControlPlane:
                 continue
             self._require_request_id(ctx)
             data = fn(ctx, m.groupdict())
-            if isinstance(data, RawResponse):
+            if isinstance(data, (RawResponse, StreamResponse)):
                 return data
             return ok_envelope(data, ctx.trace)
         return None

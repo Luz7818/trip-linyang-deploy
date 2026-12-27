@@ -1710,3 +1710,78 @@ html.is-sidebar-transitioning:not(.is-sidebar-collapsed) .nav-item.is-active .na
   .pipeline-card:hover,
   .chip:hover:not(.is-active) { transform: none !important; }
 }
+
+
+/* ================= 顶栏全局异常语音播报控件（与顶栏 26px 胶囊徽标统一） ================= */
+.app-topbar__voice {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  margin-left: 10px;
+  margin-right: 10px;
+  padding: 0 2px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.035);
+  box-sizing: border-box;
+  vertical-align: middle;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.app-topbar__voice.is-on {
+  background: var(--ok-soft);
+  border-color: var(--ok-border);
+}
+.app-topbar__voice-btn,
+.app-topbar__voice-test {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.app-topbar__voice-btn > .icon,
+.app-topbar__voice-test > .icon {
+  margin-right: 4px;
+  flex: 0 0 auto;
+}
+.app-topbar__voice-btn:hover,
+.app-topbar__voice-test:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text);
+}
+.app-topbar__voice.is-on .app-topbar__voice-btn {
+  color: var(--ok);
+  font-weight: 600;
+}
+.app-topbar__voice.is-on .app-topbar__voice-btn:hover,
+.app-topbar__voice.is-on .app-topbar__voice-test:hover {
+  background: rgba(16, 185, 129, 0.12);
+}
+.app-topbar__voice-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  margin-left: 5px;
+}
+.app-topbar__voice-sep {
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  background: var(--border);
+  margin: 0 2px;
+  flex: 0 0 auto;
+}
+.app-topbar__voice.is-on .app-topbar__voice-sep {
+  background: var(--ok-border);
+}

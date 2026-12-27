@@ -1,0 +1,14 @@
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 运行期可变状态（可重建）
+01-工作电脑/前端/server/runtime/
+
+# 测试/审计产物（可重建）
+01-工作电脑/前端/验收截图/
+01-工作电脑/前端/.taste-skill/
+01-工作电脑/前端/tools/.shots/
+
+# 开发过程数据
+.superpowers/

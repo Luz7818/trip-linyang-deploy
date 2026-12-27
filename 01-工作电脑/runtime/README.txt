@@ -4,7 +4,26 @@
    - 组件：Python 3.13.17 Windows embeddable package (64-bit, amd64)
    - 来源：https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip
    - SHA-256：9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38
-   - 说明：已内置 vcruntime140.dll、vcruntime140_1.dll 及完整标准库，无需安装或配置 PATH。
+   - 说明：已内置 vcruntime140.dll、vcruntime140_1.dll、vcomp140.dll 及完整标准库，无需安装或配置 PATH。
+   - python313._pth 已放开 import site 并加入 Lib\site-packages，用于加载下列预装第三方包。
+   - 预装第三方包（Lib\site-packages，供「前端」控制面的 DXcam 实时视频流使用；均为 PyPI 官方轮子，
+     轮子 SHA-256 已与 PyPI 核对；已剔除 tests、__pycache__ 与 pip 启动器，合计约 178 MB）：
+       dxcam 0.3.0                        dxcam-0.3.0-cp313-cp313-win_amd64.whl
+         SHA-256：d3de4d64e6d85a4c3c5b869dd35eba82d4784e5b6c4b1703e0cb09da14be9575
+       opencv-python-headless 5.1.0.95    opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl
+         SHA-256：2fd11ce2e88feb28869ad5762a31546ce0062e7c55c130c425ccd3918a19e4fa
+         说明：dxcam 0.3.0 的默认处理器依赖 cv2，缺少时抓帧会报 No module named 'cv2'，必须与 dxcam 一并预装；
+              其 cv2\cv2.pyd 约 86 MB，超过 GitHub 50 MB 警告线（低于 100 MB 硬限制），推送时会出现一条警告。
+       numpy 2.5.5                        numpy-2.5.5-cp313-cp313-win_amd64.whl
+         SHA-256：e0608d1585557b68dcb6a70a41654f7536567960afad79d91752d2863b242b68
+       comtypes 1.5.1                     comtypes-1.5.1-py3-none-any.whl
+         SHA-256：364728c248bab2e5306739b008cebd203fc4d8293c5e3fc70d418e72a6c51be7
+       Pillow 13.0.0                      pillow-13.0.0-cp313-cp313-win_amd64.whl
+         SHA-256：9dda0788a9932776a75d8bcc020076edc308ce2508b51f6739a45e3158b3fc42
+   - vcomp140.dll（Microsoft Visual C++ 2015-2022 OpenMP 运行库 14.50.35719.0，取自开发机 System32）：
+     供 dxcam 的 numpy 内核扩展加载；全新 Windows 未安装 VC++ Redistributable 时缺少它，加载会弹出系统错误框。
+       SHA-256：31af29c03643f8396a6f26bcd601c6369d26493d7d78b714827ab2801bd284c7
+   - 重装或升级上述依赖的方法见「前端\DXCAM实时流升级说明.md」（安装命令只允许写在文档里，不得写入 .py）。
 
 2. winscp\
    - 组件：WinSCP 6.7.2 Portable executables

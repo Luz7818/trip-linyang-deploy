@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>截图中心 · 溧阳交警 TRIP 路网安全智能体</title>
+<title>实时视频流采集中心 · 溧阳交警 TRIP 路网安全智能体</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/base.css">
@@ -47,16 +47,174 @@
       <div class="page page--wide">
         <div class="page__head">
           <div class="page__titles">
-            <h1 class="page__title">截图</h1>
-            <p class="page__desc">现场截图由工作电脑上的截图工具完成。使用拥堵测试图时，直接运行测试图投放 BAT。</p>
+            <h1 class="page__title">实时视频流采集中心</h1>
+            <p class="page__desc">基于 DXcam (DXGI) 非接口方式实时捕获监控视频流，同屏多路共享采集并兼容下游 5 秒标准落盘链路。</p>
+          </div>
+          <div class="card__actions">
+            <span id="capture-engine-badge"></span>
+            <button type="button" class="btn btn--primary" id="btn-create-task">新建采集任务</button>
+            <button type="button" class="btn btn--ghost" id="capture-launch" title="兼容回退：打开旧版多开截图器">旧版截图器</button>
           </div>
         </div>
-        <div class="page__section">
-          <button type="button" class="btn btn--primary" id="capture-launch" disabled>截图</button>
-          <p class="muted mt-2" id="capture-launch-status" role="status"></p>
-        </div>
+
+        <div id="capture-banner" role="status"></div>
+
+        <!-- KPI 概览 -->
+        <div class="cap-kpi-grid" id="capture-kpis"></div>
+
+        <!-- 实时监控视频流画廊 -->
+        <section class="page__section">
+          <div class="card">
+            <div class="card__head">
+              <div class="card__titles">
+                <h2 class="card__title">实时监控视频流预览</h2>
+                <div class="card__subtitle" id="stream-wall-sub">通过本机 MJPEG 流实时展示运行中的监控采集画面</div>
+              </div>
+              <div class="cap-stream-toolbar__group">
+                <div class="btn-group" id="stream-grid-switcher" role="group" aria-label="画廊布局">
+                  <button type="button" class="btn btn--sm is-active" data-cols="2">2×2 宫格</button>
+                  <button type="button" class="btn btn--sm" data-cols="1">单画面</button>
+                  <button type="button" class="btn btn--sm" data-cols="3">3 列</button>
+                </div>
+                <select class="cap-select" id="stream-fps-select" aria-label="预览帧率">
+                  <option value="5">5 FPS</option>
+                  <option value="10" selected>10 FPS</option>
+                  <option value="15">15 FPS</option>
+                </select>
+                <button type="button" class="btn btn--sm" id="btn-toggle-preview">暂停预览</button>
+              </div>
+            </div>
+            <div class="card__body">
+              <div class="cap-stream-grid" id="stream-wall"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 采集任务台账（K1~K16） -->
+        <section class="page__section">
+          <div class="card">
+            <div class="card__head">
+              <div class="card__titles">
+                <h2 class="card__title">通道采集任务管理</h2>
+                <div class="card__subtitle">单通道最多绑定 1 个活跃任务；启动前需先完成单路试拍并核对画面与桩号一致</div>
+              </div>
+              <div class="cap-filter-bar__right">
+                <input type="search" class="cap-search-input" id="task-search" placeholder="搜索任务名 / 桩号 / 通道目录…">
+              </div>
+            </div>
+            <div class="card__body">
+              <div class="cap-filter-bar">
+                <div class="cap-filter-bar__left">
+                  <div class="btn-group" id="task-state-filter" role="group" aria-label="状态筛选">
+                    <button type="button" class="btn btn--sm is-active" data-state="">全部</button>
+                    <button type="button" class="btn btn--sm" data-state="running">运行中</button>
+                    <button type="button" class="btn btn--sm" data-state="not_started">未启动</button>
+                    <button type="button" class="btn btn--sm" data-state="paused">已暂停</button>
+                    <button type="button" class="btn btn--sm" data-state="failed">失败</button>
+                    <button type="button" class="btn btn--sm" data-state="completed">已完成</button>
+                  </div>
+                </div>
+                <div class="muted" id="task-count-hint"></div>
+              </div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>任务与绑定通道</th>
+                      <th>监控捕获区域</th>
+                      <th>引擎与运行状态</th>
+                      <th>下游落盘进度与健康</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="task-table-body">
+                    <tr><td colspan="5" class="table__empty">正在加载采集任务…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
+  </div>
+</div>
+
+<!-- 新建 / 编辑任务弹窗 -->
+<div class="cap-modal-backdrop" id="task-modal-backdrop" hidden>
+  <div class="cap-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+    <div class="cap-modal__head">
+      <h3 class="cap-modal__title" id="task-modal-title">新建采集任务</h3>
+      <button type="button" class="btn btn--sm btn--ghost" id="task-modal-close">关闭</button>
+    </div>
+    <div class="cap-modal__body">
+      <form id="task-form">
+        <input type="hidden" id="f-task-id">
+        <input type="hidden" id="f-task-version">
+        <div class="cap-field">
+          <label class="cap-field__label" for="f-name">任务名称</label>
+          <input type="text" class="cap-field__input" id="f-name" maxlength="64" required placeholder="例如：K2105+628 上游球机实时流">
+        </div>
+        <div class="cap-field">
+          <label class="cap-field__label" for="f-channel">绑定球机通道（来源：camera_channels.json）</label>
+          <select class="cap-field__input" id="f-channel" required></select>
+          <div class="capture-hint">输出子目录由服务端自动派生，与所选通道目录精确一致。</div>
+        </div>
+        <div class="cap-field">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+            <label class="cap-field__label" style="margin-bottom:0;">监控画面捕获区域（VirtualScreen 坐标，支持多屏负坐标）</label>
+            <div>
+              <button type="button" class="btn btn--sm btn--primary" id="btn-native-select">屏幕框选监控区域</button>
+              <button type="button" class="btn btn--sm btn--danger" id="btn-native-cancel" hidden>取消框选</button>
+            </div>
+          </div>
+          <div class="cap-coords-row">
+            <div class="cap-coords-col">
+              <label class="capture-hint" for="f-x">X</label>
+              <input type="number" class="cap-field__input" id="f-x" required value="0">
+            </div>
+            <div class="cap-coords-col">
+              <label class="capture-hint" for="f-y">Y</label>
+              <input type="number" class="cap-field__input" id="f-y" required value="0">
+            </div>
+            <div class="cap-coords-col">
+              <label class="capture-hint" for="f-w">宽 (px)</label>
+              <input type="number" class="cap-field__input" id="f-w" required min="5" value="960">
+            </div>
+            <div class="cap-coords-col">
+              <label class="capture-hint" for="f-h">高 (px)</label>
+              <input type="number" class="cap-field__input" id="f-h" required min="5" value="540">
+            </div>
+          </div>
+          <div class="capture-hint" id="native-select-hint"></div>
+        </div>
+        <div class="cap-field">
+          <label class="cap-field__label" for="f-output-root">下游落盘根目录（白名单受控）</label>
+          <input type="text" class="cap-field__input" id="f-output-root" readonly>
+          <div class="capture-hint">DXcam 实时视频流预览与下游 5 秒标准 JPG 抽帧双轨并行，保证识别与仿真链路无缝衔接。</div>
+        </div>
+        <div id="task-form-feedback" class="capture-hint"></div>
+      </form>
+    </div>
+    <div class="cap-modal__foot">
+      <button type="button" class="btn" id="btn-validate-binding">校验绑定</button>
+      <button type="button" class="btn btn--ghost" id="task-modal-cancel">取消</button>
+      <button type="button" class="btn btn--primary" id="task-modal-submit">保存任务</button>
+    </div>
+  </div>
+</div>
+
+<!-- 试拍预览 / 任务日志弹窗 -->
+<div class="cap-modal-backdrop" id="info-modal-backdrop" hidden>
+  <div class="cap-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="cap-modal__head">
+      <h3 class="cap-modal__title" id="info-modal-title">详情</h3>
+      <button type="button" class="btn btn--sm btn--ghost" id="info-modal-close">关闭</button>
+    </div>
+    <div class="cap-modal__body" id="info-modal-body"></div>
+    <div class="cap-modal__foot">
+      <button type="button" class="btn btn--primary" id="info-modal-ok">知道了</button>
+    </div>
   </div>
 </div>
 

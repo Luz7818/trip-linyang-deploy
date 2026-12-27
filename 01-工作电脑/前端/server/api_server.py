@@ -142,6 +142,29 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
+    def _send_stream(self, stream_resp) -> None:
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", stream_resp.content_type)
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Connection", "close")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        cors = getattr(self, "_cors_origin", "")
+        if cors:
+            self.send_header("Access-Control-Allow-Origin", cors)
+            self.send_header("Vary", "Origin")
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        try:
+            for chunk in stream_resp.chunks:
+                if not chunk:
+                    continue
+                self.wfile.write(chunk)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
+
     def send_json(self, value: object, status: int = HTTPStatus.OK) -> None:
         data = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         self._send(status, data, "application/json; charset=utf-8", cache="no-store")
@@ -222,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
         if control is None:
             return False
         from control.core import ApiError, Ctx, error_meta, envelope  # 延迟导入，未启用时不加载
-        from control.router import RawResponse
+        from control.router import RawResponse, StreamResponse
 
         parsed = urlsplit(self.path)
         query = {}
@@ -253,6 +276,9 @@ class Handler(BaseHTTPRequestHandler):
             return False
         if isinstance(result, RawResponse):
             self._send(HTTPStatus.OK, result.body, result.content_type, cache=result.cache)
+            return True
+        if isinstance(result, StreamResponse):
+            self._send_stream(result)
             return True
         self.send_json(result, HTTPStatus.OK)
         return True

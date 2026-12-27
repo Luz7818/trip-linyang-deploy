@@ -231,6 +231,8 @@ class CaptureService:
 
     def _view(self, task: Dict[str, Any]) -> Dict[str, Any]:
         channel = self._channel_or_none(task["channel_folder"])
+        sinfo = self.adapter.stream_info(task["task_id"])
+        is_running = task.get("state") == "running"
         return {
             "task_id": task["task_id"],
             "name": task["name"],
@@ -253,6 +255,9 @@ class CaptureService:
             "trial": self._trial_ok(task),
             "actions": self._actions(task),
             "binding_status": "bound" if channel else "invalid",
+            "capture_engine": sinfo.get("engine"),
+            "stream_fps": sinfo.get("fps_actual"),
+            "stream_url": f"/api/capture/tasks/{task['task_id']}/stream" if is_running else None,
             "created_at": task.get("created_at"),
             "updated_at": task.get("updated_at"),
         }
@@ -575,9 +580,11 @@ class CaptureService:
                 t["last_error"] = None
                 t["updated_at"] = now_text()
                 self._persist_tasks()
-            self.jobs.set_step(job_id, "start", "done", f"运行器已启动（PID {record['pid']}）")
-            self.jobs.update(job_id, exit_code=0, counters={"pid": record["pid"]})
-            self.jobs.append_log(job_id, "info", "start", f"运行器已启动（PID {record['pid']}）")
+            eng = record.get("engine", "gdi")
+            eng_label = "DXcam 实时流" if eng == "dxcam" else "GDI 兼容模式"
+            self.jobs.set_step(job_id, "start", "done", f"运行器已启动（{eng_label}，PID {record['pid']}）")
+            self.jobs.update(job_id, exit_code=0, counters={"pid": record["pid"], "engine": eng})
+            self.jobs.append_log(job_id, "info", "start", f"运行器已启动（{eng_label}，PID {record['pid']}）")
 
         self.runner.submit(job, _work, timeout_s=60)
         self.audit.write("capture.start", task_id, "accepted", ctx)
@@ -761,6 +768,9 @@ class CaptureService:
         cfg["virtual_screens"] = cap["displays"]
         cfg["virtual_screen_bounds"] = cap["virtual_screen"]
         cfg["interactive_desktop"] = cap["interactive_desktop"]
+        cfg["dxcam"] = cap.get("dxcam")
+        cfg["default_engine"] = cap.get("default_engine")
+        cfg["stream_protocol"] = cap.get("stream_protocol", "mjpeg")
         return cfg
 
     def update_config(self, ctx: Ctx) -> Dict[str, Any]:
@@ -913,3 +923,13 @@ class CaptureService:
         # 取消后原任务配置不变：选择会话从不写任务
         self.audit.write("capture.native_selection.cancel", selection_id, "success", ctx)
         return {"selection_id": selection_id, "status": "cancelled", "task_config_changed": False}
+
+    # ---------------- MJPEG 实时视频流 ----------------
+    def stream_chunks(self, ctx: Ctx, task_id: str):
+        task = self._find(task_id)
+        if task.get("state") != "running":
+            raise ApiError(6002, "当前状态不允许该操作",
+                           f"任务「{task['name']}」当前未在运行，无法拉取实时监控视频流。")
+        fps = ctx.int_query("fps", 10)
+        quality = ctx.int_query("quality", 75)
+        return self.adapter.mjpeg_stream(task_id, fps=fps, quality=quality)

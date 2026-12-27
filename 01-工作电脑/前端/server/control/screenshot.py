@@ -24,6 +24,7 @@ from typing import Any, Dict, List, Optional
 
 from . import procs
 from .core import ApiError, atomic_write_json, now_text, read_json, redact
+from .dxcam_engine import DEFAULT_STREAM_FPS, DEFAULT_STREAM_QUALITY, DXCamEngine
 from .paths import safe_child_name
 
 JPEG_QUALITY = 88
@@ -350,6 +351,7 @@ class ScreenshotAdapter:
         self._capture_ps1 = self.run_dir / "capture_once.ps1"
         self._runner_ps1 = self.run_dir / "capture_runner.ps1"
         self._select_ps1 = self.run_dir / "native_select.ps1"
+        self.dxcam = DXCamEngine(runtime_dir)
         self._write_scripts()
 
     def _write_scripts(self) -> None:
@@ -397,12 +399,16 @@ class ScreenshotAdapter:
         interactive = procs.interactive_desktop_available()
         bounds = procs.virtual_screen()
         displays = procs.enumerate_displays()
+        dxcam_info = self.dxcam.probe()
         return {
             "interactive_desktop": interactive,
             "virtual_screen": bounds,
             "displays": displays,
             "session_id": procs.current_session_id(),
             "console_session_id": procs.console_session_id(),
+            "dxcam": dxcam_info,
+            "default_engine": "dxcam" if dxcam_info.get("available") else "gdi",
+            "stream_protocol": "mjpeg",
             "checked_at": now_text(),
         }
 
@@ -448,6 +454,11 @@ class ScreenshotAdapter:
     # ---------------- 单次试拍 ----------------
     def capture_once(self, task: Dict[str, Any], output_dir: Path) -> Dict[str, Any]:
         self.require_interactive()
+        if self.dxcam.can_capture(task["region"]):
+            try:
+                return self.dxcam.capture_once(task, output_dir)
+            except Exception:  # noqa: BLE001 - DXGI 异常时无感回退 GDI
+                pass
         config = self._write_config(task, output_dir)
         try:
             proc = subprocess.run(
@@ -473,6 +484,7 @@ class ScreenshotAdapter:
             "file_name": Path(file_path).name,
             "captured_at": now_text(),
             "exit_code": proc.returncode,
+            "engine": "gdi",
         }
 
     # ---------------- 常驻运行器 ----------------
@@ -483,6 +495,28 @@ class ScreenshotAdapter:
         if paths["stop"].exists():
             paths["stop"].unlink()
         config = self._write_config(task, output_dir)
+        if self.dxcam.can_capture(task["region"]):
+            try:
+                dx = self.dxcam.start_task(task, output_dir, paths["state"], paths["stop"])
+                created = procs.process_creation_time(dx["pid"])
+                record = {
+                    "task_id": task_id,
+                    "pid": dx["pid"],
+                    "engine": "dxcam",
+                    "display_id": dx["display_id"],
+                    "created_at_epoch": created,
+                    "started_at": dx["started_at"],
+                    "config_path": str(config),
+                    "state_path": str(paths["state"]),
+                    "stop_path": str(paths["stop"]),
+                    "output_dir": str(output_dir),
+                }
+                registry = self._registry()
+                registry[task_id] = record
+                self._save_registry(registry)
+                return record
+            except Exception:  # noqa: BLE001 - DXGI 启动失败时无感降级到 PowerShell GDI
+                pass
         try:
             proc = subprocess.Popen(
                 ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
@@ -496,6 +530,7 @@ class ScreenshotAdapter:
         record = {
             "task_id": task_id,
             "pid": proc.pid,
+            "engine": "gdi",
             "created_at_epoch": created,
             "started_at": now_text(),
             "config_path": str(config),
@@ -512,6 +547,13 @@ class ScreenshotAdapter:
         """先请求正常停止（写 stop 文件），超时只终止登记的 PID。"""
         record = self.runner_record(task_id)
         paths = self._paths_for(task_id)
+        if (record and record.get("engine") == "dxcam") or self.dxcam.has_task(task_id):
+            paths["stop"].write_text("stop", encoding="utf-8")
+            self.dxcam.stop_task(task_id)
+            registry = self._registry()
+            registry.pop(task_id, None)
+            self._save_registry(registry)
+            return {"stopped": True, "engine": "dxcam", "pid": record.get("pid") if record else None}
         if not record:
             paths["stop"].write_text("stop", encoding="utf-8")
             return {"stopped": True, "reason": "no_runner_record"}
@@ -533,10 +575,12 @@ class ScreenshotAdapter:
         return read_json(paths["state"], None)
 
     def runner_alive(self, task_id: str) -> bool:
-        """身份校验：PID 存活 + 进程创建时间一致（不能只看 pid 文件）。"""
+        """身份校验：DXcam 校验内存会话与采集线程存活；GDI 校验 PID + 进程创建时间。"""
         record = self.runner_record(task_id)
         if not record:
             return False
+        if record.get("engine") == "dxcam":
+            return self.dxcam.task_alive(task_id)
         pid = int(record.get("pid") or 0)
         if not procs.process_alive(pid):
             return False
@@ -580,3 +624,29 @@ class ScreenshotAdapter:
                 continue
             stamps.append(base + int(m.group(3)) / 1000.0)
         return [round(stamps[i] - stamps[i - 1], 3) for i in range(1, len(stamps))]
+
+    def stream_info(self, task_id: str) -> Dict[str, Any]:
+        dx = self.dxcam.task_status(task_id)
+        if dx is not None:
+            return dx
+        record = self.runner_record(task_id) or {}
+        state = self.runner_state(task_id) or {}
+        engine = state.get("engine") or record.get("engine") or ("dxcam" if self.dxcam.available() else "gdi")
+        return {
+            "engine": engine,
+            "active": self.runner_alive(task_id),
+            "fps_actual": state.get("fps_actual"),
+            "target_fps": state.get("target_fps"),
+            "display_id": state.get("display_id") or record.get("display_id"),
+            "encoder": self.dxcam.probe().get("encoder") if engine == "dxcam" else "gdi",
+        }
+
+    def mjpeg_stream(self, task_id: str, fps: int = DEFAULT_STREAM_FPS,
+                     quality: int = DEFAULT_STREAM_QUALITY):
+        paths = self._paths_for(task_id)
+        return self.dxcam.mjpeg_stream(
+            task_id,
+            fps=fps,
+            quality=quality,
+            fallback_state_path=paths["state"],
+        )

@@ -466,6 +466,7 @@
     var health = document.getElementById('topbar-health');
     var meta = document.getElementById('topbar-meta');
     renderSource();
+    mountVoiceControls();
     if (health && data) {
       var cams = data.cameras || {};
       var ev = data.events || {};
@@ -755,6 +756,334 @@
     }, false);
   }
 
+
+  /* ================= 全局中度及以上异常语音播报（Web Speech + AudioContext 兜底） ================= */
+  var VOICE_ENABLED_KEY = 'trip_voice_alert_enabled';
+  var VOICE_SPOKEN_KEY = 'trip_voice_spoken_v1';
+  var VOICE_BASELINED_KEY = 'trip_voice_baselined';
+  var voiceTimer = null;
+  var voiceQueue = [];
+  var voiceSpeaking = false;
+  var audioCtx = null;
+
+  function voiceReadStorage(key) {
+    try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (e) { return null; }
+  }
+  function voiceWriteStorage(key, val) {
+    try { if (window.localStorage) { window.localStorage.setItem(key, val); } } catch (e) { /* 忽略隐私模式限制 */ }
+  }
+  function voiceReadSession(key) {
+    try { return window.sessionStorage ? window.sessionStorage.getItem(key) : null; } catch (e) { return null; }
+  }
+  function voiceWriteSession(key, val) {
+    try { if (window.sessionStorage) { window.sessionStorage.setItem(key, val); } } catch (e) { /* 忽略 */ }
+  }
+
+  function isVoiceEnabled() {
+    var saved = voiceReadStorage(VOICE_ENABLED_KEY);
+    if (saved === '1') { return true; }
+    if (saved === '0') { return false; }
+    return !!(cfg().features && cfg().features.soundAlert);
+  }
+
+  function loadSpokenMap() {
+    var raw = voiceReadStorage(VOICE_SPOKEN_KEY);
+    if (!raw) { return {}; }
+    try {
+      var obj = JSON.parse(raw);
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveSpokenMap(map) {
+    var keys = Object.keys(map || {});
+    if (keys.length > 200) {
+      keys.sort(function (a, b) { return ((map[a] && map[a].at) || 0) - ((map[b] && map[b].at) || 0); });
+      var trim = keys.length - 200;
+      for (var i = 0; i < trim; i++) { delete map[keys[i]]; }
+    }
+    voiceWriteStorage(VOICE_SPOKEN_KEY, JSON.stringify(map));
+  }
+
+  function formatStakeForSpeech(stake) {
+    return String(stake || '').replace(/K(\d+)\+(\d+)/g, 'K$1 加 $2');
+  }
+
+  function playBeepPattern(level) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { return false; }
+      if (!audioCtx) { audioCtx = new AC(); }
+      if (audioCtx.state === 'suspended' && audioCtx.resume) { audioCtx.resume(); }
+      var tones = level === 'heavy'
+        ? [{ f: 880, d: 0.14, g: 0.08 }, { f: 880, d: 0.14, g: 0.08 }, { f: 988, d: 0.22, g: 0.08 }]
+        : (level === 'medium'
+          ? [{ f: 660, d: 0.16, g: 0.10 }, { f: 784, d: 0.18, g: 0.10 }]
+          : [{ f: 523, d: 0.10, g: 0.05 }, { f: 659, d: 0.12, g: 0.05 }]);
+      var now = audioCtx.currentTime;
+      for (var i = 0; i < tones.length; i++) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(tones[i].f, now);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + tones[i].d);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + tones[i].d);
+        now += tones[i].d + tones[i].g;
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function pickZhVoice() {
+    if (!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== 'function') { return null; }
+    var voices = window.speechSynthesis.getVoices() || [];
+    var i;
+    for (i = 0; i < voices.length; i++) {
+      if (voices[i].lang && voices[i].lang.toLowerCase().indexOf('zh-cn') === 0) { return voices[i]; }
+    }
+    for (i = 0; i < voices.length; i++) {
+      if (voices[i].lang && voices[i].lang.toLowerCase().indexOf('zh') === 0) { return voices[i]; }
+    }
+    return null;
+  }
+
+  function pumpVoiceQueue() {
+    if (voiceSpeaking || voiceQueue.length === 0) { return; }
+    var item = voiceQueue.shift();
+    voiceSpeaking = true;
+
+    var finished = false;
+    var watchdog = null;
+    function done() {
+      if (finished) { return; }
+      finished = true;
+      if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+      voiceSpeaking = false;
+      setTimeout(pumpVoiceQueue, 350);
+    }
+
+    var canTts = !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function');
+    if (!canTts) {
+      playBeepPattern(item.level);
+      setTimeout(done, 700);
+      return;
+    }
+
+    try {
+      var u = new window.SpeechSynthesisUtterance(item.text);
+      u.lang = 'zh-CN';
+      u.rate = 1.02;
+      u.volume = 1.0;
+      var v = pickZhVoice();
+      if (v) { u.voice = v; }
+      var started = false;
+      u.onstart = function () { started = true; };
+      u.onend = done;
+      u.onerror = function () {
+        playBeepPattern(item.level);
+        done();
+      };
+      // 部分离线精简系统无 TTS 语音包时 onstart/onerror 均不触发，2.5 秒看门狗自动降级提示音
+      watchdog = setTimeout(function () {
+        if (!started) {
+          try { window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ }
+          playBeepPattern(item.level);
+          done();
+        }
+      }, 2500);
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      playBeepPattern(item.level);
+      done();
+    }
+  }
+
+  function enqueueVoice(text, level) {
+    voiceQueue.push({ text: text, level: level || 'medium' });
+    pumpVoiceQueue();
+  }
+
+  function buildEventSpeechText(ev, isEscalated) {
+    var level = (ev.scene && ev.scene.congestionLevel) || ev.congestionLevel || 'medium';
+    var levelCn = level === 'heavy' ? '重度' : '中度';
+    var dir = (ev.camera && ev.camera.travelDirection) || ev.travelDirection || '';
+    var stake = formatStakeForSpeech((ev.camera && ev.camera.stake) || ev.stake || '');
+    var where = (dir ? (dir + ' ') : '') + (stake || '监控路段');
+    if (isEscalated) {
+      return '注意，' + where + '拥堵升级为' + levelCn + '，请及时核查处置。';
+    }
+    return '注意，' + where + '发生' + levelCn + '拥堵，请及时核查处置。';
+  }
+
+  function checkAnomalyEvents(items, opts) {
+    opts = opts || {};
+    var list = Array.isArray(items) ? items : [];
+    var unhandledMap = (TRIP.derive && TRIP.derive.UNHANDLED) || {
+      pending: 1, processing: 1, blocked: 1, awaiting_confirm: 1, no_safe_plan: 1
+    };
+    var active = [];
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var ev = list[i];
+      if (!ev || !ev.eventId) { continue; }
+      var lv = (ev.scene && ev.scene.congestionLevel) || ev.congestionLevel || '';
+      if (lv !== 'medium' && lv !== 'heavy') { continue; }
+      if (ev.status && !unhandledMap[ev.status]) { continue; }
+      active.push({ ev: ev, level: lv });
+    }
+
+    var spoken = loadSpokenMap();
+    var baselined = voiceReadSession(VOICE_BASELINED_KEY) === '1';
+
+    if (!baselined && !opts.forceSpeak) {
+      var now0 = Date.now();
+      for (i = 0; i < active.length; i++) {
+        var id0 = active[i].ev.eventId;
+        if (!spoken[id0]) {
+          spoken[id0] = { level: active[i].level, at: now0 };
+        }
+      }
+      saveSpokenMap(spoken);
+      voiceWriteSession(VOICE_BASELINED_KEY, '1');
+      if (isVoiceEnabled() && active.length > 0 && !opts.silentBaseline) {
+        enqueueVoice('当前有 ' + active.length + ' 起中度及以上待处置拥堵事件，请注意查看。', 'info');
+      }
+      return 0;
+    }
+
+    var toSpeak = [];
+    var nowMs = Date.now();
+    for (i = 0; i < active.length; i++) {
+      var item = active[i];
+      var eid = item.ev.eventId;
+      var prev = spoken[eid];
+      var escalated = !!(prev && prev.level === 'medium' && item.level === 'heavy');
+      if (!prev || escalated || opts.forceSpeak) {
+        toSpeak.push({ ev: item.ev, level: item.level, escalated: escalated });
+        spoken[eid] = { level: item.level, at: nowMs };
+      }
+    }
+
+    if (toSpeak.length === 0) { return 0; }
+    saveSpokenMap(spoken);
+
+    // 重度优先于中度播报
+    toSpeak.sort(function (a, b) {
+      return (b.level === 'heavy' ? 2 : 1) - (a.level === 'heavy' ? 2 : 1);
+    });
+
+    for (i = 0; i < toSpeak.length; i++) {
+      var t = toSpeak[i];
+      var text = buildEventSpeechText(t.ev, t.escalated);
+      if (ui && typeof ui.toast === 'function') {
+        ui.toast(text, t.level === 'heavy' ? 'danger' : 'warn');
+      }
+      if (isVoiceEnabled()) {
+        enqueueVoice(text, t.level);
+      }
+    }
+    return toSpeak.length;
+  }
+
+  function pollAnomalyVoice(silentBaseline) {
+    if (!TRIP.api || !TRIP.api.events || typeof TRIP.api.events.list !== 'function') { return; }
+    TRIP.api.events.list({ onlyUnhandled: true, pageSize: 50 }).then(function (res) {
+      if (!res || !res.ok || !res.data) { return; }
+      checkAnomalyEvents(res.data.items || [], { silentBaseline: !!silentBaseline });
+    });
+  }
+
+  function syncVoiceButtonUi() {
+    var wrap = document.getElementById('topbar-voice-wrap');
+    var btn = document.getElementById('topbar-voice-toggle');
+    if (!btn) { return; }
+    var on = isVoiceEnabled();
+    if (wrap) { wrap.classList.toggle('is-on', on); }
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('data-tooltip', on ? '中度及以上异常语音播报已开启（点击静音）' : '点击开启中度及以上异常语音播报');
+    btn.innerHTML =
+      '<svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        (on
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>') +
+      '</svg><span>' + (on ? '语音播报' : '已静音') + '</span>' +
+      (on ? '<span class="app-topbar__voice-dot" aria-hidden="true"></span>' : '');
+  }
+
+  function setVoiceEnabled(enabled, withFeedback) {
+    voiceWriteStorage(VOICE_ENABLED_KEY, enabled ? '1' : '0');
+    syncVoiceButtonUi();
+    if (!enabled) {
+      voiceQueue = [];
+      voiceSpeaking = false;
+      try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); } } catch (e) { /* 忽略 */ }
+      if (withFeedback && ui && typeof ui.toast === 'function') {
+        ui.toast('已关闭异常语音播报。', 'info');
+      }
+      return;
+    }
+    playBeepPattern('info');
+    if (withFeedback) {
+      enqueueVoice('异常语音播报已开启，发现中度及以上拥堵将自动提醒。', 'info');
+      if (ui && typeof ui.toast === 'function') {
+        ui.toast('已开启中度及以上异常语音播报。', 'ok');
+      }
+    }
+  }
+
+  function testVoiceBroadcast() {
+    var sample = '试听播报：注意，南京方向 K2105 加 735 发生重度拥堵，请及时核查处置。';
+    playBeepPattern('heavy');
+    enqueueVoice(sample, 'heavy');
+    if (ui && typeof ui.toast === 'function') {
+      ui.toast(sample, 'warn');
+    }
+  }
+
+  function mountVoiceControls() {
+    var refresh = document.getElementById('topbar-refresh');
+    if (!refresh || !refresh.parentNode || document.getElementById('topbar-voice-wrap')) { return; }
+    var wrap = document.createElement('div');
+    wrap.id = 'topbar-voice-wrap';
+    wrap.className = 'app-topbar__voice';
+    wrap.innerHTML =
+      '<button type="button" class="app-topbar__voice-btn" id="topbar-voice-toggle" aria-pressed="false"></button>' +
+      '<span class="app-topbar__voice-sep" aria-hidden="true"></span>' +
+      '<button type="button" class="app-topbar__voice-test" id="topbar-voice-test" data-tooltip="试听重度拥堵语音播报">' +
+        '<svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>' +
+        '<span>试听</span>' +
+      '</button>';
+    refresh.parentNode.insertBefore(wrap, refresh);
+    syncVoiceButtonUi();
+
+    document.getElementById('topbar-voice-toggle').addEventListener('click', function () {
+      setVoiceEnabled(!isVoiceEnabled(), true);
+    });
+    document.getElementById('topbar-voice-test').addEventListener('click', function () {
+      testVoiceBroadcast();
+    });
+  }
+
+  var alertVoice = {
+    isEnabled: isVoiceEnabled,
+    setEnabled: setVoiceEnabled,
+    test: testVoiceBroadcast,
+    checkEvents: checkAnomalyEvents,
+    clearHistory: function () {
+      voiceWriteStorage(VOICE_SPOKEN_KEY, '{}');
+      voiceWriteSession(VOICE_BASELINED_KEY, '0');
+    }
+  };
+
   function boot(opts) {
     opts = opts || {};
     var pageKey = opts.nav || document.body.getAttribute('data-page') || '';
@@ -836,11 +1165,17 @@
     }
 
     pollStatus(true);
+    pollAnomalyVoice(true);
     var interval = (cfg().poll && cfg().poll.system) || 30000;
     statusTimer = setInterval(function () {
       if (document.hidden) { return; }
       pollStatus(true);
     }, interval);
+    var voiceInterval = (cfg().poll && cfg().poll.events) || 10000;
+    voiceTimer = setInterval(function () {
+      if (document.hidden) { return; }
+      pollAnomalyVoice(false);
+    }, voiceInterval);
 
     /*
      * 全局快捷键：R 刷新当前页、/ 聚焦筛选框。输入中或有弹窗时不触发。
@@ -867,6 +1202,7 @@
 
     window.addEventListener('beforeunload', function () {
       if (statusTimer) { clearInterval(statusTimer); }
+      if (voiceTimer) { clearInterval(voiceTimer); }
     });
   }
 
@@ -1410,6 +1746,7 @@
     takeoverFlow: takeoverFlow,
     cameraText: cameraText,
     cellPrimary: cellPrimary,
-    linkButton: linkButton
+    linkButton: linkButton,
+    alertVoice: alertVoice
   });
 })(window.TRIP = window.TRIP || {});
