@@ -1,0 +1,28 @@
+{
+  "annotated_video": "synthetic_t00_rtsp.mp4",
+  "decoded_video_frames": 53,
+  "scenes": {
+    "A": {
+      "frames_evaluated": 16,
+      "frames_with_lanes": 16,
+      "frames_with_press": 0,
+      "hit_track_ids": []
+    },
+    "B": {
+      "frames_evaluated": 12,
+      "frames_with_lanes": 12,
+      "frames_with_press": 2,
+      "hit_track_ids": [
+        4
+      ]
+    },
+    "C": {
+      "frames_evaluated": 13,
+      "frames_with_lanes": 13,
+      "frames_with_press": 1,
+      "hit_track_ids": [
+        7
+      ]
+    }
+  }
+}

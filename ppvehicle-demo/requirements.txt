@@ -1,0 +1,17 @@
+paddlepaddle==2.6.2
+numpy==1.26.4
+opencv-python==4.11.0.86
+imgaug==0.4.0
+PyYAML
+scipy
+scikit-learn
+pandas<3
+matplotlib
+Pillow
+requests
+pyclipper
+lap==0.5.14
+shapely
+tqdm
+pycocotools
+imageio-ffmpeg==0.8.2
