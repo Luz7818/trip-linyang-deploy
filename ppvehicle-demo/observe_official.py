@@ -47,9 +47,9 @@ def main():
     pipeline_config = output / "ppvehicle_cpu.yml"
     cfg = yaml.safe_load((paths / "config" / "infer_cfg_ppvehicle.yml").read_text(encoding="utf-8"))
     cfg["VEHICLE_PRESSING"]["enable"] = True
-    cfg["MOT"]["model_dir"] = str(detection)
-    cfg["DET"]["model_dir"] = str(detection)
-    cfg["LANE_SEG"]["model_dir"] = str(lane)
+    cfg["MOT"]["model_dir"] = os.path.relpath(detection, checkout)
+    cfg["DET"]["model_dir"] = cfg["MOT"]["model_dir"]
+    cfg["LANE_SEG"]["model_dir"] = os.path.relpath(lane, checkout)
     cfg["LANE_SEG"]["lane_seg_config"] = str(lane_config)
     pipeline_config.write_text(yaml.safe_dump(cfg), encoding="utf-8")
     os.chdir(checkout)

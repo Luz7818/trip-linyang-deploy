@@ -30,6 +30,7 @@
   ];
   var NAV_SUB = [
     { key: 'events', href: 'events.html', label: '事件中心', icon: 'alert', count: 'events' },
+    { key: 'event-modules', href: 'event-modules.html', label: '视频事件检测', icon: 'camera' },
     { key: 'cameras', href: 'cameras.html', label: '通道与桩号', icon: 'pin' },
     { key: 'agent', href: 'agent.html', label: '智能体', icon: 'send' },
     { key: 'system', href: 'system.html', label: '系统', icon: 'shield' }

@@ -9,6 +9,7 @@ from .capture_service import CaptureService
 from .channels import ChannelCatalog
 from .core import ApiError, AuditLog, Ctx, RequestIndex, now_text, ok_envelope, paginate
 from .display_service import DisplayService
+from .event_modules import EventModules
 from .jobs import JobRunner, JobStore, MutexGroups
 from .pipeline_service import PipelineService
 from .runtime_service import RuntimeService
@@ -34,7 +35,7 @@ class StreamResponse:
 
 class ControlPlane:
     def __init__(self, runtime_dir: Path, pc_root: Path, data_root: Path,
-                 approved_roots: List[Path], default_output_root: Path):
+                 approved_roots: List[Path], default_output_root: Path, port: int = 8788):
         self.runtime_dir = runtime_dir
         self.pc_root = pc_root
         self.data_root = data_root
@@ -52,6 +53,7 @@ class ControlPlane:
                                       self.groups, self.audit)
         self.pipeline = PipelineService(data_root, self.capture, self.runtime)
         self.display = DisplayService(self.pipeline, self.channels)
+        self.video_events = EventModules(runtime_dir, self.capture.live_dxcam, port)
         self.routes: List[Tuple[str, re.Pattern, Callable[[Ctx, Dict[str, str]], Any]]] = []
         self._register()
 
@@ -125,6 +127,17 @@ class ControlPlane:
         # （目录保持 77 条），页面通过 baseUrl 直接作为 <img src> 使用。
         self._add("GET", "/api/capture/images/{imageId}", self._image)
         self._add("GET", "/api/capture/tasks/{taskId}/stream", self._task_stream)
+
+        video = self.video_events
+        self._add("GET", "/api/event-modules", lambda ctx, m: video.catalog())
+        self._add("GET", "/api/event-modules/runs", lambda ctx, m: video.recent())
+        self._add("POST", "/api/event-modules/runs", lambda ctx, m: video.start(ctx.body))
+        self._add("GET", "/api/event-modules/runs/{jobId}", lambda ctx, m: video.detail(m["jobId"]))
+        self._add("GET", "/api/event-modules/runs/{jobId}/media/{mediaId}", self._video_event_media)
+
+    def _video_event_media(self, ctx: Ctx, m: Dict[str, str]) -> RawResponse:
+        content_type, body = self.video_events.media(m["jobId"], m["mediaId"])
+        return RawResponse(content_type, body)
 
     # ---------------- C6 ----------------
     def _channel_catalog(self, ctx: Ctx, _m: Dict[str, str]) -> Dict[str, Any]:

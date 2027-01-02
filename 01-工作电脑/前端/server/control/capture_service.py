@@ -925,6 +925,13 @@ class CaptureService:
         return {"selection_id": selection_id, "status": "cancelled", "task_config_changed": False}
 
     # ---------------- MJPEG 实时视频流 ----------------
+    def live_dxcam(self):
+        with self._lock:
+            return [{"id": task["task_id"], "label": task["name"],
+                     "channel": task["channel_folder"]}
+                    for task in self._live() if task["state"] == "running"
+                    and self.adapter.dxcam.task_alive(task["task_id"])]
+
     def stream_chunks(self, ctx: Ctx, task_id: str):
         task = self._find(task_id)
         if task.get("state") != "running":

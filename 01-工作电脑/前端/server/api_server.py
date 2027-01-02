@@ -357,7 +357,7 @@ def build_control(args) -> object | None:
     runtime_dir = Path(args.runtime_dir).expanduser().resolve()
     approved = [Path(p).expanduser().resolve() for p in args.approved_root] or [data_root.parent / "screenshot_inbox"]
     default_output_root = approved[0]
-    return ControlPlane(runtime_dir, pc_root, data_root, approved, default_output_root)
+    return ControlPlane(runtime_dir, pc_root, data_root, approved, default_output_root, args.port)
 
 
 def main(argv: list[str] | None = None) -> int:

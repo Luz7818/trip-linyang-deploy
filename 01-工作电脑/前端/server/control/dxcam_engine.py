@@ -377,7 +377,15 @@ class _TaskSession:
         }
         if stopped:
             payload["stopped"] = True
-        atomic_write_json(self.state_path, payload)
+        for attempt in range(5):
+            try:
+                atomic_write_json(self.state_path, payload)
+                return
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                # Windows may briefly hold the state file open during a status read.
+                time.sleep(0.03)
 
     def _disk_loop(self) -> None:
         interval_s = self.interval_ms / 1000.0
