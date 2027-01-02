@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "id": "fixed-camera",
+      "label": "固定预置位球机",
+      "rtsp_env": "TRIP_DEMO_CAMERA_RTSP",
+      "modules": ["vehicle_press", "reverse_vehicle", "abnormal_parking", "road_debris"],
+      "seconds": 12,
+      "frame_skip": 3,
+      "lane": {
+        "enabled": true,
+        "direction": "down",
+        "roi_reference_size": [1280, 720],
+        "roi_points": [[420, 705], [1150, 705], [780, 315], [630, 315]]
+      }
+    },
+    {
+      "id": "local-video",
+      "label": "本地复核录像",
+      "file": "recording.mp4",
+      "modules": ["vehicle_press", "abnormal_parking", "road_debris"]
+    }
+  ]
+}
