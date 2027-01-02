@@ -8,13 +8,15 @@
   function update(response) {
     if (response.code !== 0) { return; }
     response.data.runs.forEach(function (run) {
-      if (run.module !== 'vehicle_press' || run.source.indexOf('dxcam:') !== 0) { return; }
+      var demo = run.source === 'demo';
+      if (run.module !== 'vehicle_press' || (!demo && run.source.indexOf('dxcam:') !== 0)) { return; }
       (run.events || []).forEach(function (event) {
         var key = run.id + '/' + event.id;
         if (seen[key]) { return; }
         seen[key] = true;
         if (!initialized && run.status !== 'running') { return; }
-        var detail = (run.channel ? run.channel + ' · ' : '') + '车辆轨迹 ' + event.track;
+        var prefix = demo ? '录像演示 · ' : (run.channel ? run.channel + ' · ' : '');
+        var detail = prefix + '车辆轨迹 ' + event.track;
         var toast = window.TRIP.ui.toast('疑似压实线', 'warn', { detail: detail, duration: 15000 });
         toast.setAttribute('role', 'alert');
       });

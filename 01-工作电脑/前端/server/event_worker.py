@@ -26,11 +26,8 @@ def rows(path):
 
 
 def run_demo(module, folder, output):
-    if module == "vehicle_press":
-        command = ["run_loopback.py", str(output), "3"]
-    else:
-        script = "run_rtsp.py" if module == "road_debris" else "run_m4d.py"
-        command = [script, str(output), M4D_SCENARIOS[module]]
+    script = "run_rtsp.py" if module == "road_debris" else "run_m4d.py"
+    command = [script, str(output), M4D_SCENARIOS[module]]
     subprocess.run([sys.executable, str(folder / command[0]), *command[1:]], check=True)
 
 
@@ -93,7 +90,33 @@ def configure_ppvehicle(folder, output):
     return pipeline, config
 
 
-def run_ppvehicle(folder, clip, output):
+def sample_press_demo(folder, root):
+    import imageio_ffmpeg
+
+    source = folder / "sample" / "synthetic_fixed_camera.mp4"
+    clip = root / "sampled-demo.mp4"
+    # Sample from the recording's first timestamp on every run.
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-loglevel", "error",
+                    "-i", str(source), "-vf", "fps=3:start_time=0", "-an",
+                    "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", str(clip)], check=True)
+    return clip
+
+
+def add_press_events(item, fps, events, last):
+    frame = item["frame"]
+    for hit in item["press_hits"]:
+        key = (item.get("scene"), int(hit[0]))
+        if key in last and frame - last[key]["last_frame"] <= max(2, fps):
+            last[key]["last_frame"] = frame
+            continue
+        event = {"id": f"evt{len(events) + 1}", "type": "vehicle_press", "frame": frame,
+                 "last_frame": frame, "track": key[1], "seconds": round(frame / fps, 2),
+                 "scene": key[0]}
+        events.append(event)
+        last[key] = event
+
+
+def run_ppvehicle(folder, clip, output, publish_root=None):
     import cv2
 
     pipeline, config = configure_ppvehicle(folder, output)
@@ -105,14 +128,24 @@ def run_ppvehicle(folder, clip, output):
     cap.release()
     if not decodable:
         raise RuntimeError("无法读取压线测试录像")
-    write_json(output / "input.json", {"fps": fps if fps >= 1 else 25})
+    fps = fps if fps >= 1 else 25
+    write_json(output / "input.json", {"fps": fps})
     original = VehiclePressingRecognizer.mot_run
+    events, last = [], {}
+    if publish_root is not None:
+        from ppvehicle_live import save_progress
+
     with (output / "press_frames.jsonl").open("w", encoding="utf-8") as trace:
         def observed(recognizer, lanes, detections):
             hits = original(recognizer, lanes, detections)
             frame_id = sys._getframe(1).f_locals["frame_id"]
-            print(json.dumps({"frame": frame_id, "press_hits": [row.tolist() for row in hits]}),
-                  file=trace, flush=True)
+            row = {"frame": frame_id, "press_hits": [hit.tolist() for hit in hits]}
+            print(json.dumps(row), file=trace, flush=True)
+            if publish_root is not None and row["press_hits"]:
+                count = len(events)
+                add_press_events(row, fps, events, last)
+                if len(events) > count:
+                    save_progress(publish_root, {"events": events})
             return hits
 
         VehiclePressingRecognizer.mot_run = observed
@@ -170,17 +203,7 @@ def pp_result(output, root):
     fps = json.loads(settings.read_text(encoding="utf-8"))["fps"] if settings.is_file() else 3
     frames, events, last = rows(output / "press_frames.jsonl"), [], {}
     for item in frames:
-        frame = item["frame"]
-        for hit in item["press_hits"]:
-            key = (item.get("scene"), int(hit[0]))
-            if key in last and frame - last[key]["last_frame"] <= max(2, fps):
-                last[key]["last_frame"] = frame
-                continue
-            event = {"id": f"evt{len(events) + 1}", "type": "vehicle_press", "frame": frame,
-                     "last_frame": frame, "track": key[1], "seconds": round(frame / fps, 2),
-                     "scene": key[0]}
-            events.append(event)
-            last[key] = event
+        add_press_events(item, fps, events, last)
     return {"events": events, "video": web_video(videos[0], root, "annotated"),
             "metrics": {"evaluated_vehicle_frames": len(frames)}}
 
@@ -219,6 +242,8 @@ def main():
 
         pipeline, config = configure_ppvehicle(folder, output)
         result = analyze_stream(dxcam, pipeline / "pipeline.py", config, root, options["seconds"])
+    elif module == "vehicle_press" and not source:
+        run_ppvehicle(folder, sample_press_demo(folder, root), output, publish_root=root)
     elif not source:
         run_demo(module, folder, output)
     else:

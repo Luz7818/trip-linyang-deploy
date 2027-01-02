@@ -102,7 +102,7 @@
       result.appendChild(node('p', '日志目录标识 ' + run.id));
     }
     var events = run.events || [];
-    var live = run.source.indexOf('dxcam:') === 0;
+    var live = run.module === 'vehicle_press' && (run.source === 'demo' || run.source.indexOf('dxcam:') === 0);
     if (run.status !== 'done' && !live) { return; }
     if (live && run.status === 'failed' && !events.length) { return; }
     if (live && run.status === 'running' && !events.length) {
